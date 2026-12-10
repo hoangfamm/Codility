@@ -19,13 +19,21 @@ Xem `.env.example`.
 
 ## Deploy Fly.io
 
-1. Tạo Postgres trên Fly và set `DATABASE_URL`
-2. Set `AUTH_SECRET`, SMTP, `OPENAI_API_KEY` (tuỳ chọn), `CRON_SECRET`
-3. `fly launch` / `fly deploy` (đã có `fly.toml`)
-4. Cron gọi mỗi ngày 02:00 UTC:
+Cần `FLY_API_TOKEN` (tạo tại https://fly.io/user/personal_access_tokens hoặc `fly tokens create deploy`).
 
 ```bash
-curl -X POST https://<app>.fly.dev/api/cron/reminders \
+fly apps create viet-di --org personal   # đổi tên nếu bị trùng
+fly postgres create --name viet-di-db --region sin
+fly postgres attach viet-di-db -a viet-di
+fly secrets set AUTH_SECRET="$(openssl rand -hex 32)" CRON_SECRET="$(openssl rand -hex 24)"
+# tuỳ chọn: OPENAI_API_KEY, SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM
+fly deploy
+```
+
+Cron nhắc việc mỗi ngày 02:00 UTC (= 09:00 Asia/Saigon):
+
+```bash
+curl -X POST https://viet-di.fly.dev/api/cron/reminders \
   -H "Authorization: Bearer $CRON_SECRET"
 ```
 

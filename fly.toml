@@ -1,8 +1,13 @@
-# Fly.io starter — adjust app name before first deploy.
+# Fly.io config for Viết đi!
 app = "viet-di"
 primary_region = "sin"
 
 [build]
+  dockerfile = "Dockerfile"
+
+[env]
+  NODE_ENV = "production"
+  PORT = "3000"
 
 [http_service]
   internal_port = 3000
@@ -11,6 +16,13 @@ primary_region = "sin"
   auto_start_machines = true
   min_machines_running = 0
   processes = ["app"]
+
+  [[http_service.checks]]
+    interval = "15s"
+    timeout = "5s"
+    grace_period = "30s"
+    method = "GET"
+    path = "/"
 
 [processes]
   app = "npm run start"
