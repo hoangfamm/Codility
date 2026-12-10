@@ -76,7 +76,7 @@ export default function ViecCanLamPage() {
           <div className="grid grid-cols-[1fr_auto] gap-2">
             <input
               type="date"
-              className="input-field"
+              className="date-input input-field min-w-0"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
             />

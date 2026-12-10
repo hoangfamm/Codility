@@ -105,13 +105,27 @@ body {
 }
 
 .input-field {
-  @apply w-full rounded-2xl border border-[var(--line)] bg-[#f8f8f8] px-4 py-3.5 text-[15px] outline-none transition;
+  @apply w-full min-w-0 max-w-full rounded-2xl border border-[var(--line)] bg-[#f8f8f8] px-4 py-3.5 text-[15px] outline-none transition;
 }
 
 .input-field:focus {
   border-color: #111;
   background: #fff;
   box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.08);
+}
+
+.date-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.date-input::-webkit-date-and-time-value {
+  text-align: left;
 }
 
 .btn {

@@ -74,7 +74,9 @@ export default function CaiDatPage() {
             <span>
               <span className="font-semibold">Bật AI phân tích nhật ký</span>
               <span className="mt-1 block text-[var(--ink-soft)]">
-                Tắt thì dùng bộ lọc local, không gửi nội dung ra ngoài.
+                Khi có OPENAI_API_KEY trên server: dùng gpt-4o-mini. Chưa có key
+                thì app dùng bộ lọc local (ước lượng). Tắt hẳn = luôn local, không
+                gọi API ngoài.
               </span>
             </span>
           </label>

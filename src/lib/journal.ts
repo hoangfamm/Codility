@@ -61,6 +61,7 @@ export async function getAnalysis(entryId: string) {
     moods: asArray(row.moods),
     expenses: asArray(row.expenses),
     health: asArray(row.health),
+    raw_model: row.raw_model,
   };
 }
 

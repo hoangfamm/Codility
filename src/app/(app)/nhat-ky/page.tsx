@@ -37,9 +37,9 @@ export default function NhatKyPage() {
   return (
     <div className="safe-bottom min-h-screen">
       <AppHeader title="Kho nhật ký của bạn" />
-      <section className="sheet relative -mt-8 px-4 pb-8 pt-5">
+      <section className="sheet relative z-10 -mt-8 px-4 pb-8 pt-5">
         <form
-          className="mb-4 space-y-2"
+          className="mb-4 space-y-3 overflow-hidden"
           onSubmit={(e) => {
             e.preventDefault();
             void load({ q, from, to });
@@ -51,19 +51,29 @@ export default function NhatKyPage() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
-          <div className="grid grid-cols-2 gap-2">
-            <input
-              type="date"
-              className="input-field"
-              value={from}
-              onChange={(e) => setFrom(e.target.value)}
-            />
-            <input
-              type="date"
-              className="input-field"
-              value={to}
-              onChange={(e) => setTo(e.target.value)}
-            />
+          <div className="grid grid-cols-1 gap-3">
+            <label className="block min-w-0">
+              <span className="mb-1.5 block text-xs font-semibold text-black/45">
+                Từ ngày
+              </span>
+              <input
+                type="date"
+                className="date-input input-field"
+                value={from}
+                onChange={(e) => setFrom(e.target.value)}
+              />
+            </label>
+            <label className="block min-w-0">
+              <span className="mb-1.5 block text-xs font-semibold text-black/45">
+                Đến ngày
+              </span>
+              <input
+                type="date"
+                className="date-input input-field"
+                value={to}
+                onChange={(e) => setTo(e.target.value)}
+              />
+            </label>
           </div>
           <button type="submit" className="btn btn-primary w-full">
             Lọc
@@ -90,11 +100,11 @@ export default function NhatKyPage() {
                     href={`/nhat-ky/${date}`}
                     className={`flex items-center justify-between rounded-[22px] px-4 py-4 ${tone}`}
                   >
-                    <div>
+                    <div className="min-w-0 pr-3">
                       <div className="font-display font-bold">{day.title}</div>
                       <div className="text-xs text-black/50">{date}</div>
                     </div>
-                    <div className="rounded-full bg-white/70 px-3 py-1 text-xs font-semibold">
+                    <div className="shrink-0 rounded-full bg-white/70 px-3 py-1 text-xs font-semibold">
                       {day.entry_count} lần
                     </div>
                   </Link>

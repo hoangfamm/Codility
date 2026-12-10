@@ -27,6 +27,7 @@ export type EntryBundle = {
     }>;
     health?: Array<{ activity: string; note?: string }>;
     insight?: string;
+    raw_model?: string | null;
   } | null;
   images: Array<{ id: string; storage_path: string; file_name: string }>;
 };

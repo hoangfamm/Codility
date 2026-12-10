@@ -20,6 +20,7 @@ type Analysis = {
   }>;
   health?: Array<{ activity: string; note?: string }>;
   insight?: string;
+  raw_model?: string | null;
 };
 
 type Props = {
@@ -96,8 +97,22 @@ export function AnalysisThread({
       (analysis.health?.length || 0) >
       0 || Boolean(analysis.insight);
 
+  const model = analysis.raw_model || "";
+  const isHeuristic = model.startsWith("heuristic");
+
   return (
     <div className="mt-3 space-y-2.5 animate-rise">
+      <p
+        className={`rounded-2xl px-3 py-2 text-xs leading-relaxed ${
+          isHeuristic
+            ? "bg-[var(--pastel-yellow)] text-black/70"
+            : "bg-[var(--pastel-green)] text-black/70"
+        }`}
+      >
+        {isHeuristic
+          ? "Đang dùng bộ lọc local (chưa gắn OpenAI) — kết quả mang tính ước lượng. Gắn OPENAI_API_KEY để phân tích thông minh hơn."
+          : `Phân tích bởi AI (${model}).`}
+      </p>
       {!hasAny ? (
         <p className="text-sm text-[var(--ink-soft)]">
           Chưa rút được trường nào — thử Phân tích lại.
