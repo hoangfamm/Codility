@@ -6,16 +6,63 @@ const databaseUrl = process.env.DATABASE_URL?.trim() ?? "";
 
 const cache = globalThis as unknown as {
   dbPool?: pg.Pool;
+  dbReady?: Promise<void>;
   dbLocal?: Promise<PGlite>;
 };
+
+async function migrationFiles(): Promise<string[]> {
+  return (await readdir("migrations").catch(() => []))
+    .filter((f: string) => f.endsWith(".sql"))
+    .sort();
+}
+
+async function ensurePostgresMigrations(pool: pg.Pool) {
+  await pool.query(
+    "create table if not exists schema_migrations (name text primary key)",
+  );
+  const done = new Set(
+    (
+      await pool.query<{ name: string }>("select name from schema_migrations")
+    ).rows.map((r) => r.name),
+  );
+  for (const fileName of (await migrationFiles()).filter((f) => !done.has(f))) {
+    const migration = await readFile(`migrations/${fileName}`, "utf8");
+    const client = await pool.connect();
+    try {
+      await client.query("begin");
+      await client.query(migration);
+      await client.query("insert into schema_migrations (name) values ($1)", [
+        fileName,
+      ]);
+      await client.query("commit");
+    } catch (error) {
+      await client.query("rollback");
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+}
+
+async function getPool(): Promise<pg.Pool> {
+  cache.dbPool ??= new pg.Pool({ connectionString: databaseUrl, max: 5 });
+  cache.dbReady ??= ensurePostgresMigrations(cache.dbPool).catch(
+    (error: unknown) => {
+      cache.dbReady = undefined;
+      throw error;
+    },
+  );
+  await cache.dbReady;
+  return cache.dbPool;
+}
 
 export async function sql<T = Record<string, unknown>>(
   text: string,
   params: unknown[] = [],
 ): Promise<T[]> {
   if (databaseUrl !== "") {
-    cache.dbPool ??= new pg.Pool({ connectionString: databaseUrl, max: 5 });
-    return (await cache.dbPool.query(text, params)).rows as T[];
+    const pool = await getPool();
+    return (await pool.query(text, params)).rows as T[];
   }
 
   cache.dbLocal ??= startLocal().catch((error: unknown) => {
@@ -49,10 +96,9 @@ async function startLocal(): Promise<PGlite> {
         await db.query<{ name: string }>("select name from schema_migrations")
       ).rows.map((r) => r.name),
     );
-    const files: string[] = (await readdir("migrations").catch(() => []))
-      .filter((f: string) => f.endsWith(".sql"))
-      .sort();
-    for (const fileName of files.filter((f) => !done.has(f))) {
+    for (const fileName of (await migrationFiles()).filter(
+      (f) => !done.has(f),
+    )) {
       const migration = await readFile(`migrations/${fileName}`, "utf8");
       await db.transaction(async (tx) => {
         await tx.exec(migration);
