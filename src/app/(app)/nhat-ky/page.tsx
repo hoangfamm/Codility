@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { AppHeader } from "@/components/AppHeader";
 
 type Day = {
   id: string;
@@ -34,71 +35,75 @@ export default function NhatKyPage() {
   }, []);
 
   return (
-    <div className="space-y-5">
-      <header className="animate-rise">
-        <h1 className="font-display text-4xl text-ink">Nhật ký</h1>
-        <p className="mt-2 text-[var(--ink-soft)]">
-          Tìm theo ngày, khoảng tuần/tháng/năm hoặc nội dung.
-        </p>
-      </header>
+    <div className="safe-bottom min-h-screen">
+      <AppHeader title="Kho nhật ký của bạn" />
+      <section className="sheet relative -mt-8 px-4 pb-8 pt-5">
+        <form
+          className="mb-4 space-y-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void load({ q, from, to });
+          }}
+        >
+          <input
+            className="input-field"
+            placeholder="Tìm trong nội dung…"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+          />
+          <div className="grid grid-cols-2 gap-2">
+            <input
+              type="date"
+              className="input-field"
+              value={from}
+              onChange={(e) => setFrom(e.target.value)}
+            />
+            <input
+              type="date"
+              className="input-field"
+              value={to}
+              onChange={(e) => setTo(e.target.value)}
+            />
+          </div>
+          <button type="submit" className="btn btn-primary w-full">
+            Lọc
+          </button>
+        </form>
 
-      <form
-        className="glass-panel animate-rise grid gap-3 rounded-3xl p-4 sm:grid-cols-4"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void load({ q, from, to });
-        }}
-      >
-        <input
-          className="input-field sm:col-span-2"
-          placeholder="Tìm trong nội dung…"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-        />
-        <input
-          type="date"
-          className="input-field"
-          value={from}
-          onChange={(e) => setFrom(e.target.value)}
-        />
-        <input
-          type="date"
-          className="input-field"
-          value={to}
-          onChange={(e) => setTo(e.target.value)}
-        />
-        <button type="submit" className="btn btn-primary sm:col-span-4">
-          Lọc
-        </button>
-      </form>
-
-      {loading ? (
-        <p className="text-[var(--ink-soft)]">Đang tải…</p>
-      ) : days.length === 0 ? (
-        <p className="text-[var(--ink-soft)]">Chưa có bài phù hợp.</p>
-      ) : (
-        <ul className="space-y-2">
-          {days.map((day) => {
-            const date = String(day.day_date).slice(0, 10);
-            return (
-              <li key={day.id}>
-                <Link
-                  href={`/nhat-ky/${date}`}
-                  className="glass-panel flex items-center justify-between rounded-2xl px-4 py-3 transition hover:bg-white/80"
-                >
-                  <div>
-                    <div className="font-medium">{day.title}</div>
-                    <div className="text-xs text-[var(--ink-soft)]">{date}</div>
-                  </div>
-                  <div className="text-sm text-[var(--ink-soft)]">
-                    {day.entry_count} lần đăng
-                  </div>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+        {loading ? (
+          <p className="text-[var(--ink-soft)]">Đang tải…</p>
+        ) : days.length === 0 ? (
+          <p className="text-[var(--ink-soft)]">Chưa có bài phù hợp.</p>
+        ) : (
+          <ul className="space-y-3">
+            {days.map((day, i) => {
+              const date = String(day.day_date).slice(0, 10);
+              const tone = [
+                "bg-[var(--pastel-pink)]",
+                "bg-[var(--pastel-blue)]",
+                "bg-[var(--pastel-orange)]",
+                "bg-[var(--pastel-green)]",
+              ][i % 4];
+              return (
+                <li key={day.id}>
+                  <Link
+                    href={`/nhat-ky/${date}`}
+                    className={`flex items-center justify-between rounded-[22px] px-4 py-4 ${tone}`}
+                  >
+                    <div>
+                      <div className="font-display font-bold">{day.title}</div>
+                      <div className="text-xs text-black/50">{date}</div>
+                    </div>
+                    <div className="rounded-full bg-white/70 px-3 py-1 text-xs font-semibold">
+                      {day.entry_count} lần
+                    </div>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

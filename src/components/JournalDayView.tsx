@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { EntryComposer, type EntryBundle } from "@/components/EntryComposer";
-import { formatViDate } from "@/lib/dates";
+import { AppHeader } from "@/components/AppHeader";
+import { EntryComposer, tones, type EntryBundle } from "@/components/EntryComposer";
+import { formatViShort } from "@/lib/dates";
 
 type Day = {
   id: string;
@@ -14,6 +15,17 @@ type Bundle = {
   day: Day;
   entries: EntryBundle[];
 };
+
+function timeLabel(entry: EntryBundle) {
+  const d = new Date(entry.published_at || entry.updated_at || entry.id);
+  if (Number.isNaN(d.getTime())) return "--:--";
+  return d.toLocaleTimeString("vi-VN", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "Asia/Saigon",
+  });
+}
 
 export function JournalDayView({
   initialDate,
@@ -86,12 +98,12 @@ export function JournalDayView({
 
   if (loading && !bundle) {
     return (
-      <div className="animate-rise text-[var(--ink-soft)]">Đang mở nhật ký…</div>
+      <div className="bg-[#111] px-5 py-10 text-white/70">Đang mở nhật ký…</div>
     );
   }
 
   if (error && !bundle) {
-    return <div className="text-[var(--danger)]">{error}</div>;
+    return <div className="p-5 text-[var(--danger)]">{error}</div>;
   }
 
   if (!bundle) return null;
@@ -99,45 +111,57 @@ export function JournalDayView({
   const dayDate = String(bundle.day.day_date).slice(0, 10);
 
   return (
-    <div className="space-y-5">
-      <header className="animate-rise">
-        <p className="text-sm uppercase tracking-[0.18em] text-[var(--ink-soft)]">
-          {formatViDate(dayDate)}
-        </p>
-        <h1 className="font-display mt-1 text-4xl leading-tight text-ink sm:text-5xl">
-          {bundle.day.title}
-        </h1>
-        <p className="mt-2 max-w-xl text-[var(--ink-soft)]">
-          Viết nhiều lần trong ngày — tất cả gom trong một bài, mỗi lần là một
-          nhánh bên dưới.
-        </p>
-      </header>
+    <div className="safe-bottom relative min-h-screen">
+      <AppHeader title="Hôm nay viết gì nào?" />
 
-      <div className="space-y-4">
-        {bundle.entries.length === 0 ? (
-          <div className="glass-panel animate-rise rounded-3xl p-5 text-[var(--ink-soft)]">
-            Chưa có dòng nào hôm nay. Bắt đầu bằng một lần viết nhỏ.
+      <section className="sheet relative -mt-8 px-4 pb-24 pt-5">
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <div>
+            <p className="font-display text-lg font-bold">
+              {formatViShort(dayDate)}
+            </p>
+            <p className="text-xs text-[var(--ink-soft)]">{bundle.day.title}</p>
           </div>
-        ) : null}
-        {bundle.entries.map((entry, index) => (
-          <div key={entry.id} className="space-y-2">
-            <div className="pl-1 text-xs font-medium uppercase tracking-[0.16em] text-[var(--accent)]">
-              Lần {index + 1}
+          <div className="flex items-center gap-2">
+            <span className="rounded-full bg-[#f3f4f6] px-3 py-1.5 text-xs font-semibold">
+              Hôm nay
+            </span>
+            <button
+              type="button"
+              aria-label="Thêm lần viết"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-black text-white shadow-md"
+              disabled={adding}
+              onClick={() => void addEntry(false)}
+            >
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.4">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          {bundle.entries.map((entry, index) => (
+            <div key={entry.id} className="grid grid-cols-[52px_1fr] gap-3">
+              <div className="pt-4 text-right">
+                <div className="font-display text-sm font-bold text-black/70">
+                  {timeLabel(entry)}
+                </div>
+                <div className="mt-1 text-[10px] uppercase tracking-wide text-black/35">
+                  Lần {index + 1}
+                </div>
+              </div>
+              <EntryComposer
+                entry={entry}
+                onBundle={applyBundle}
+                tone={tones[index % tones.length]}
+              />
             </div>
-            <EntryComposer entry={entry} onBundle={applyBundle} />
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
 
-      <button
-        type="button"
-        className="btn btn-ghost w-full sm:w-auto"
-        disabled={adding}
-        onClick={() => void addEntry(false)}
-      >
-        {adding ? "Đang thêm…" : "+ Thêm lần viết"}
-      </button>
-      {error ? <p className="text-sm text-[var(--danger)]">{error}</p> : null}
+        {error ? <p className="mt-3 text-sm text-[var(--danger)]">{error}</p> : null}
+      </section>
     </div>
   );
 }

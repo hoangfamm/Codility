@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AppHeader } from "@/components/AppHeader";
 
 type Todo = {
   id: string;
@@ -57,76 +58,84 @@ export default function ViecCanLamPage() {
   }
 
   return (
-    <div className="space-y-5">
-      <header className="animate-rise">
-        <h1 className="font-display text-4xl text-ink">Việc cần làm</h1>
-        <p className="mt-2 text-[var(--ink-soft)]">
+    <div className="safe-bottom min-h-screen">
+      <AppHeader title="Việc cần làm hôm nay" />
+      <section className="sheet relative -mt-8 px-4 pb-8 pt-5">
+        <p className="mb-4 text-sm text-[var(--ink-soft)]">
           Nhắc email lúc 9:00 sáng (Asia/Saigon) cho việc hôm nay và quá hạn.
         </p>
-      </header>
 
-      <form
-        onSubmit={addTodo}
-        className="glass-panel animate-rise grid gap-3 rounded-3xl p-4 sm:grid-cols-[1fr_auto_auto]"
-      >
-        <input
-          className="input-field"
-          placeholder="Việc mới…"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          required
-        />
-        <input
-          type="date"
-          className="input-field"
-          value={dueDate}
-          onChange={(e) => setDueDate(e.target.value)}
-        />
-        <button className="btn btn-primary" type="submit">
-          Thêm
-        </button>
-      </form>
+        <form onSubmit={addTodo} className="mb-5 space-y-2">
+          <input
+            className="input-field"
+            placeholder="Việc mới…"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            required
+          />
+          <div className="grid grid-cols-[1fr_auto] gap-2">
+            <input
+              type="date"
+              className="input-field"
+              value={dueDate}
+              onChange={(e) => setDueDate(e.target.value)}
+            />
+            <button className="btn btn-primary px-5" type="submit">
+              Thêm
+            </button>
+          </div>
+        </form>
 
-      {loading ? (
-        <p className="text-[var(--ink-soft)]">Đang tải…</p>
-      ) : (
-        <ul className="space-y-2">
-          {todos.map((todo) => (
-            <li
-              key={todo.id}
-              className="glass-panel flex items-start justify-between gap-3 rounded-2xl px-4 py-3"
-            >
-              <label className="flex flex-1 cursor-pointer items-start gap-3">
-                <input
-                  type="checkbox"
-                  className="mt-1"
-                  checked={todo.completed}
-                  onChange={() => void toggle(todo)}
-                />
-                <span>
-                  <span
-                    className={`block ${todo.completed ? "line-through opacity-55" : ""}`}
-                  >
-                    {todo.title}
-                  </span>
-                  <span className="text-xs text-[var(--ink-soft)]">
-                    {todo.due_date
-                      ? `Hạn: ${String(todo.due_date).slice(0, 10)}`
-                      : "Không hạn"}
-                  </span>
-                </span>
-              </label>
-              <button
-                type="button"
-                className="text-xs text-[var(--danger)]"
-                onClick={() => void remove(todo.id)}
+        {loading ? (
+          <p className="text-[var(--ink-soft)]">Đang tải…</p>
+        ) : (
+          <ul className="space-y-3">
+            {todos.map((todo, i) => (
+              <li
+                key={todo.id}
+                className={`rounded-[22px] px-4 py-3 ${
+                  [
+                    "bg-[var(--pastel-blue)]",
+                    "bg-[var(--pastel-green)]",
+                    "bg-[var(--pastel-orange)]",
+                    "bg-[var(--pastel-pink)]",
+                  ][i % 4]
+                }`}
               >
-                Xóa
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+                <div className="flex items-start justify-between gap-3">
+                  <label className="flex flex-1 cursor-pointer items-start gap-3">
+                    <input
+                      type="checkbox"
+                      className="mt-1 h-4 w-4"
+                      checked={todo.completed}
+                      onChange={() => void toggle(todo)}
+                    />
+                    <span>
+                      <span
+                        className={`block font-semibold ${todo.completed ? "line-through opacity-50" : ""}`}
+                      >
+                        {todo.title}
+                      </span>
+                      <span className="text-xs text-black/45">
+                        {todo.due_date
+                          ? `Hạn: ${String(todo.due_date).slice(0, 10)}`
+                          : "Không hạn"}
+                      </span>
+                    </span>
+                  </label>
+                  <button
+                    type="button"
+                    className="text-xs font-semibold text-[var(--danger)]"
+                    onClick={() => void remove(todo.id)}
+                  >
+                    Xóa
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

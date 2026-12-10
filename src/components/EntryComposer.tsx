@@ -34,13 +34,23 @@ export type EntryBundle = {
 type Props = {
   entry: EntryBundle;
   onBundle: (bundle: unknown) => void;
+  tone?: string;
 };
 
-export function EntryComposer({ entry, onBundle }: Props) {
+const tones = [
+  "bg-[var(--pastel-pink)]",
+  "bg-[var(--pastel-blue)]",
+  "bg-[var(--pastel-orange)]",
+  "bg-[var(--pastel-green)]",
+  "bg-[var(--pastel-lilac)]",
+];
+
+export function EntryComposer({ entry, onBundle, tone }: Props) {
   const [content, setContent] = useState(entry.content);
   const [status, setStatus] = useState(entry.status);
   const [saving, setSaving] = useState<"idle" | "saving" | "saved">("idle");
   const [publishing, setPublishing] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [error, setError] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latest = useRef(content);
@@ -67,6 +77,7 @@ export function EntryComposer({ entry, onBundle }: Props) {
         if (!res.ok) throw new Error(data.error || "Lưu thất bại");
         if (data.bundle) onBundle(data.bundle);
         setSaving("saved");
+        setTimeout(() => setSaving("idle"), 1200);
       } catch (e) {
         setError(e instanceof Error ? e.message : "Lưu thất bại");
         setSaving("idle");
@@ -82,6 +93,7 @@ export function EntryComposer({ entry, onBundle }: Props) {
     return d.toLocaleTimeString("vi-VN", {
       hour: "2-digit",
       minute: "2-digit",
+      hour12: false,
       timeZone: "Asia/Saigon",
     });
   }, [entry.published_at, entry.updated_at]);
@@ -142,87 +154,109 @@ export function EntryComposer({ entry, onBundle }: Props) {
     if (data.bundle) onBundle(data.bundle);
   }
 
+  const cardTone = tone || tones[0];
+
   return (
-    <article className="glass-panel animate-rise rounded-3xl p-4 sm:p-5">
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <div className="text-xs uppercase tracking-[0.16em] text-[var(--ink-soft)]">
-          {status === "published" ? `Đã đăng · ${stamp}` : `Nháp · ${stamp}`}
+    <article className={`timeline-card animate-rise overflow-hidden ${cardTone}`}>
+      <div className="flex items-start justify-between gap-3 px-4 pt-4">
+        <div>
+          <span className="tag-pill bg-white/75 text-black/70">
+            {status === "published" ? "Đã đăng" : "Nháp"}
+          </span>
+          <div className="mt-2 text-xs font-medium text-black/45">
+            {stamp}
+            {saving === "saving" ? " · đang lưu" : saving === "saved" ? " · đã lưu" : ""}
+          </div>
         </div>
-        <div className="flex items-center gap-2 text-xs text-[var(--ink-soft)]">
-          {saving === "saving" ? (
-            <>
-              <span className="saving-dot" /> Đang lưu
-            </>
-          ) : saving === "saved" ? (
-            "Đã lưu"
+        <div className="relative">
+          <button
+            type="button"
+            className="rounded-full bg-white/60 px-2.5 py-1 text-sm font-bold text-black/50"
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            ···
+          </button>
+          {menuOpen ? (
+            <div className="absolute right-0 z-10 mt-1 w-36 overflow-hidden rounded-2xl border border-[var(--line)] bg-white shadow-lg">
+              <label className="block cursor-pointer px-3 py-2.5 text-sm hover:bg-gray-50">
+                Thêm ảnh
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) void upload(file);
+                    e.target.value = "";
+                    setMenuOpen(false);
+                  }}
+                />
+              </label>
+              <button
+                type="button"
+                className="block w-full px-3 py-2.5 text-left text-sm text-[var(--danger)] hover:bg-gray-50"
+                onClick={() => {
+                  setMenuOpen(false);
+                  void remove();
+                }}
+              >
+                Xóa
+              </button>
+            </div>
           ) : null}
         </div>
       </div>
 
-      <textarea
-        className="input-field min-h-[140px] resize-y leading-relaxed"
-        placeholder="Hôm nay mình…"
-        value={content}
-        onChange={(e) => setContent(e.target.value)}
-      />
+      <div className="px-4 pb-4 pt-3">
+        <textarea
+          className="min-h-[120px] w-full resize-y rounded-2xl border-0 bg-white/55 px-3.5 py-3 text-[15px] leading-relaxed outline-none placeholder:text-black/35"
+          placeholder="Hôm nay mình…"
+          value={content}
+          onChange={(e) => setContent(e.target.value)}
+        />
 
-      {entry.images?.length ? (
-        <div className="mt-3 grid grid-cols-3 gap-2">
-          {entry.images.map((img) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              key={img.id}
-              src={img.storage_path}
-              alt={img.file_name}
-              className="h-24 w-full rounded-xl object-cover"
-            />
-          ))}
+        {entry.images?.length ? (
+          <div className="mt-3 grid grid-cols-3 gap-2">
+            {entry.images.map((img) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={img.id}
+                src={img.storage_path}
+                alt={img.file_name}
+                className="h-20 w-full rounded-xl object-cover"
+              />
+            ))}
+          </div>
+        ) : null}
+
+        <div className="mt-3">
+          <button
+            type="button"
+            className="btn btn-primary w-full"
+            disabled={publishing}
+            onClick={publish}
+          >
+            {publishing
+              ? "Đang xử lý…"
+              : status === "draft"
+                ? "Đăng"
+                : "Đăng lại + phân tích"}
+          </button>
         </div>
-      ) : null}
 
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <label className="btn btn-ghost cursor-pointer text-xs">
-          Thêm ảnh
-          <input
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) void upload(file);
-              e.target.value = "";
-            }}
-          />
-        </label>
-        <button
-          type="button"
-          className="btn btn-primary"
-          disabled={publishing}
-          onClick={publish}
-        >
-          {publishing
-            ? "Đang xử lý…"
-            : status === "draft"
-              ? "Đăng"
-              : "Đăng lại + phân tích"}
-        </button>
-        <button type="button" className="btn btn-ghost text-xs" onClick={remove}>
-          Xóa
-        </button>
-      </div>
+        {error ? <p className="mt-2 text-sm text-[var(--danger)]">{error}</p> : null}
 
-      {error ? <p className="mt-2 text-sm text-[var(--danger)]">{error}</p> : null}
-
-      {status === "published" ? (
-        <div className="mt-4">
+        {status === "published" ? (
           <AnalysisThread
             entryId={entry.id}
             analysis={entry.analysis}
             onUpdated={() => onBundle(null)}
             onReanalyze={reanalyze}
           />
-        </div>
-      ) : null}
+        ) : null}
+      </div>
     </article>
   );
 }
+
+export { tones };

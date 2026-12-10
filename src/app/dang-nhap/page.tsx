@@ -40,45 +40,52 @@ export default function DangNhapPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-5 py-10">
-      <Link href="/" className="font-display text-3xl text-ink">
-        Viết đi!
-      </Link>
-      <h1 className="mt-6 text-2xl font-semibold">Đăng nhập</h1>
-      <form onSubmit={onSubmit} className="mt-6 space-y-3">
-        <input
-          className="input-field"
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <input
-          className="input-field"
-          type="password"
-          placeholder="Mật khẩu"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-        {error ? <p className="text-sm text-[var(--danger)]">{error}</p> : null}
-        {devCode ? (
-          <p className="text-sm text-[var(--warn)]">OTP (dev): {devCode}</p>
-        ) : null}
-        <button className="btn btn-primary w-full" disabled={loading}>
-          {loading ? "Đang vào…" : "Đăng nhập"}
-        </button>
-      </form>
-      <div className="mt-4 space-y-1 text-sm text-[var(--ink-soft)]">
+    <main className="mx-auto flex min-h-screen max-w-lg flex-col justify-between bg-white px-6 py-10">
+      <div>
+        <Link href="/" className="font-display text-sm font-bold tracking-[0.08em]">
+          VIẾT ĐI!
+        </Link>
+        <h1 className="font-display mt-8 text-4xl font-extrabold tracking-tight">
+          Đăng nhập
+        </h1>
+        <p className="mt-2 text-sm text-[var(--ink-soft)]">
+          Tiếp tục viết nhật ký của bạn.
+        </p>
+        <form onSubmit={onSubmit} className="mt-8 space-y-3">
+          <input
+            className="input-field"
+            type="email"
+            placeholder="Email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+          <input
+            className="input-field"
+            type="password"
+            placeholder="Mật khẩu"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+          {error ? <p className="text-sm text-[var(--danger)]">{error}</p> : null}
+          {devCode ? (
+            <p className="text-sm text-[var(--warn)]">OTP (dev): {devCode}</p>
+          ) : null}
+          <button className="btn btn-primary w-full py-4" disabled={loading}>
+            {loading ? "Đang vào…" : "Đăng nhập"}
+          </button>
+        </form>
+      </div>
+      <div className="space-y-2 text-sm text-[var(--ink-soft)]">
         <p>
           Chưa có tài khoản?{" "}
-          <Link href="/dang-ky" className="text-[var(--accent)]">
+          <Link href="/dang-ky" className="font-semibold text-black">
             Đăng ký
           </Link>
         </p>
         <p>
-          <Link href="/quen-mat-khau" className="text-[var(--accent)]">
+          <Link href="/quen-mat-khau" className="font-semibold text-black">
             Quên mật khẩu
           </Link>
         </p>

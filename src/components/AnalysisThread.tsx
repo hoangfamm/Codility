@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type Analysis = {
   foods?: Array<{
@@ -29,19 +29,21 @@ type Props = {
   onReanalyze: () => Promise<void>;
 };
 
-function Section({
-  title,
+function ChipCard({
+  tone,
+  label,
   children,
 }: {
-  title: string;
+  tone: string;
+  label: string;
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-2xl bg-white/55 px-3.5 py-3">
-      <div className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-soft)]">
-        {title}
+    <div className={`rounded-[20px] p-3.5 ${tone}`}>
+      <div className="tag-pill mb-2 bg-white/70 text-black/70">{label}</div>
+      <div className="space-y-1.5 text-sm leading-relaxed text-black/85">
+        {children}
       </div>
-      {children}
     </div>
   );
 }
@@ -55,6 +57,10 @@ export function AnalysisThread({
   const [busy, setBusy] = useState(false);
   const [insight, setInsight] = useState(analysis?.insight || "");
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setInsight(analysis?.insight || "");
+  }, [analysis?.insight]);
 
   if (!analysis) return null;
 
@@ -91,96 +97,89 @@ export function AnalysisThread({
       0 || Boolean(analysis.insight);
 
   return (
-    <div className="thread-rail ml-1 space-y-2 pl-5 animate-rise">
+    <div className="mt-3 space-y-2.5 animate-rise">
       {!hasAny ? (
         <p className="text-sm text-[var(--ink-soft)]">
-          Chưa rút được trường nào — thử Phân tích lại hoặc chỉnh tay.
+          Chưa rút được trường nào — thử Phân tích lại.
         </p>
       ) : null}
 
       {analysis.foods && analysis.foods.length > 0 ? (
-        <Section title="Đồ ăn & calo">
-          <ul className="space-y-1.5 text-sm">
-            {analysis.foods.map((f, i) => (
-              <li key={`${f.name}-${i}`}>
-                <span className="font-medium">{f.name}</span>
-                {f.calories != null ? (
-                  <span className="text-[var(--ink-soft)]">
-                    {" "}
-                    · {f.calories} calo
-                    {f.estimated ? " (ước lượng)" : ""}
-                  </span>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        </Section>
+        <ChipCard tone="bg-[var(--pastel-orange)]" label="Đồ ăn & calo">
+          {analysis.foods.map((f, i) => (
+            <div key={`${f.name}-${i}`}>
+              <span className="font-semibold">{f.name}</span>
+              {f.calories != null ? (
+                <span className="text-black/55">
+                  {" "}
+                  · {f.calories} calo
+                  {f.estimated ? " (ước lượng)" : ""}
+                </span>
+              ) : null}
+            </div>
+          ))}
+        </ChipCard>
       ) : null}
 
       {analysis.gifts && analysis.gifts.length > 0 ? (
-        <Section title="Quà tặng">
-          <ul className="space-y-1.5 text-sm">
-            {analysis.gifts.map((g, i) => (
-              <li key={`${g.item}-${i}`}>
-                <span className="font-medium">{g.item}</span>
-                {g.from ? (
-                  <span className="text-[var(--ink-soft)]"> · từ {g.from}</span>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        </Section>
-      ) : null}
-
-      {analysis.expenses && analysis.expenses.length > 0 ? (
-        <Section title="Chi tiêu">
-          <ul className="space-y-1.5 text-sm">
-            {analysis.expenses.map((e, i) => (
-              <li key={`${e.item}-${i}`}>
-                <span className="font-medium">{e.item}</span>
-                {e.amount != null ? (
-                  <span className="text-[var(--ink-soft)]">
-                    {" "}
-                    · {e.amount.toLocaleString("vi-VN")} {e.currency || "VND"}
-                    {e.estimated ? " (ước lượng)" : ""}
-                  </span>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        </Section>
+        <ChipCard tone="bg-[var(--pastel-pink)]" label="Quà tặng">
+          {analysis.gifts.map((g, i) => (
+            <div key={`${g.item}-${i}`}>
+              <span className="font-semibold">{g.item}</span>
+              {g.from ? (
+                <span className="text-black/55"> · từ {g.from}</span>
+              ) : null}
+            </div>
+          ))}
+        </ChipCard>
       ) : null}
 
       {analysis.health && analysis.health.length > 0 ? (
-        <Section title="Sức khỏe / gym">
-          <ul className="space-y-1.5 text-sm">
-            {analysis.health.map((h, i) => (
-              <li key={`${h.activity}-${i}`}>
-                <span className="font-medium">{h.activity}</span>
-                {h.note ? (
-                  <span className="text-[var(--ink-soft)]"> · {h.note}</span>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        </Section>
+        <ChipCard tone="bg-[var(--pastel-green)]" label="Sức khỏe / gym">
+          {analysis.health.map((h, i) => (
+            <div key={`${h.activity}-${i}`}>
+              <span className="font-semibold">{h.activity}</span>
+              {h.note ? (
+                <span className="text-black/55"> · {h.note}</span>
+              ) : null}
+            </div>
+          ))}
+        </ChipCard>
+      ) : null}
+
+      {analysis.expenses && analysis.expenses.length > 0 ? (
+        <ChipCard tone="bg-[var(--pastel-yellow)]" label="Chi tiêu">
+          {analysis.expenses.map((e, i) => (
+            <div key={`${e.item}-${i}`}>
+              <span className="font-semibold">{e.item}</span>
+              {e.amount != null ? (
+                <span className="text-black/55">
+                  {" "}
+                  · {e.amount.toLocaleString("vi-VN")} {e.currency || "VND"}
+                  {e.estimated ? " (ước lượng)" : ""}
+                </span>
+              ) : null}
+            </div>
+          ))}
+        </ChipCard>
       ) : null}
 
       {analysis.locations && analysis.locations.length > 0 ? (
-        <Section title="Địa điểm">
-          <p className="text-sm">{analysis.locations.join(" · ")}</p>
-        </Section>
+        <ChipCard tone="bg-[var(--pastel-blue)]" label="Địa điểm">
+          <p>{analysis.locations.join(" · ")}</p>
+        </ChipCard>
       ) : null}
 
       {analysis.moods && analysis.moods.length > 0 ? (
-        <Section title="Cảm xúc">
-          <p className="text-sm">{analysis.moods.join(" · ")}</p>
-        </Section>
+        <ChipCard tone="bg-[var(--pastel-lilac)]" label="Cảm xúc">
+          <p>{analysis.moods.join(" · ")}</p>
+        </ChipCard>
       ) : null}
 
-      <Section title="Insight">
+      <div className="rounded-[20px] border border-[var(--line)] bg-white p-3.5">
+        <div className="tag-pill mb-2 bg-[#f3f4f6]">Insight</div>
         <textarea
-          className="input-field min-h-[72px]"
+          className="input-field min-h-[72px] bg-white"
           value={insight}
           onChange={(e) => setInsight(e.target.value)}
           onBlur={saveInsight}
@@ -191,14 +190,14 @@ export function AnalysisThread({
           </span>
           <button
             type="button"
-            className="btn btn-ghost text-xs"
+            className="btn btn-ghost px-3 py-2 text-xs"
             disabled={busy}
             onClick={reanalyze}
           >
             {busy ? "Đang phân tích…" : "Phân tích lại"}
           </button>
         </div>
-      </Section>
+      </div>
     </div>
   );
 }

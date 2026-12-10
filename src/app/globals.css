@@ -3,18 +3,23 @@
 @tailwind utilities;
 
 :root {
-  --bg: #e7eef1;
-  --bg-deep: #d5e3e8;
-  --ink: #1c2b33;
-  --ink-soft: #4a5d68;
-  --line: rgba(28, 43, 51, 0.12);
-  --accent: #0f6e6a;
-  --accent-deep: #0a524f;
-  --accent-soft: #c8e6e3;
-  --paper: rgba(255, 255, 255, 0.72);
-  --warn: #b45309;
-  --danger: #b42318;
-  --ok: #0f6e6a;
+  --bg: #f4f5f7;
+  --ink: #111111;
+  --ink-soft: #6b7280;
+  --line: rgba(17, 17, 17, 0.08);
+  --paper: #ffffff;
+  --black: #111111;
+  --accent: #111111;
+  --accent-deep: #000000;
+  --warn: #ea580c;
+  --danger: #dc2626;
+  --ok: #16a34a;
+  --pastel-pink: #ffd6e7;
+  --pastel-blue: #d6e8ff;
+  --pastel-orange: #ffe0c2;
+  --pastel-green: #d8f5d3;
+  --pastel-lilac: #ebe4ff;
+  --pastel-yellow: #fff3c4;
 }
 
 html,
@@ -24,35 +29,14 @@ body {
 
 body {
   color: var(--ink);
-  background:
-    radial-gradient(1200px 600px at 10% -10%, #cfe8e4 0%, transparent 55%),
-    radial-gradient(900px 500px at 100% 0%, #d9e4f2 0%, transparent 50%),
-    linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
-  background-attachment: fixed;
+  background: var(--bg);
   font-family: var(--font-body), sans-serif;
-}
-
-body::before {
-  content: "";
-  pointer-events: none;
-  position: fixed;
-  inset: 0;
-  opacity: 0.35;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E");
-  mix-blend-mode: soft-light;
-  z-index: 0;
-}
-
-#__next,
-body > * {
-  position: relative;
-  z-index: 1;
 }
 
 @keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
@@ -60,108 +44,125 @@ body > * {
   }
 }
 
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
 @keyframes pulse-soft {
   0%,
   100% {
-    opacity: 0.55;
+    opacity: 0.45;
   }
   50% {
     opacity: 1;
   }
 }
 
-@keyframes underline-grow {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
 .animate-rise {
-  animation: rise-in 0.55s ease-out both;
+  animation: rise-in 0.45s ease-out both;
 }
 
 .animate-rise-delay {
-  animation: rise-in 0.7s ease-out 0.12s both;
+  animation: rise-in 0.55s ease-out 0.1s both;
 }
 
-.brand-underline {
-  display: inline-block;
-  position: relative;
+.float-soft {
+  animation: float-soft 4.5s ease-in-out infinite;
 }
 
-.brand-underline::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0.08em;
-  height: 0.18em;
-  background: var(--accent-soft);
-  transform-origin: left;
-  animation: underline-grow 0.7s ease-out 0.2s both;
-  z-index: -1;
-}
-
-.glass-panel {
+.sheet {
   background: var(--paper);
+  border-radius: 28px 28px 0 0;
+  box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.08);
+}
+
+.card-soft {
+  background: var(--paper);
+  border-radius: 22px;
   border: 1px solid var(--line);
-  backdrop-filter: blur(10px);
 }
 
-.thread-rail {
-  position: relative;
+.timeline-card {
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: #fff;
 }
 
-.thread-rail::before {
-  content: "";
-  position: absolute;
-  left: 0.55rem;
-  top: 0.4rem;
-  bottom: 0.4rem;
-  width: 2px;
-  background: linear-gradient(180deg, var(--accent), transparent);
-  opacity: 0.35;
+.tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  padding: 0.28rem 0.7rem;
+  font-size: 0.72rem;
+  font-weight: 600;
 }
 
 .input-field {
-  @apply w-full rounded-xl border border-[var(--line)] bg-white/80 px-3.5 py-3 text-[15px] outline-none transition;
+  @apply w-full rounded-2xl border border-[var(--line)] bg-[#f8f8f8] px-4 py-3.5 text-[15px] outline-none transition;
 }
 
 .input-field:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(15, 110, 106, 0.15);
+  border-color: #111;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.08);
 }
 
 .btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition active:scale-[0.98];
+  @apply inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold transition active:scale-[0.98];
 }
 
 .btn-primary {
-  background: var(--accent);
+  background: var(--black);
   color: white;
 }
 
 .btn-primary:hover {
-  background: var(--accent-deep);
+  background: #000;
 }
 
 .btn-ghost {
-  background: transparent;
+  background: #f3f4f6;
   color: var(--ink);
-  border: 1px solid var(--line);
 }
 
 .btn-ghost:hover {
-  background: rgba(255, 255, 255, 0.55);
+  background: #e5e7eb;
+}
+
+.fab {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 999px;
+  background: #111;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
 }
 
 .saving-dot {
-  width: 0.5rem;
-  height: 0.5rem;
+  width: 0.45rem;
+  height: 0.45rem;
   border-radius: 999px;
-  background: var(--accent);
+  background: #111;
   animation: pulse-soft 1.2s ease-in-out infinite;
+}
+
+.hero-lines {
+  background-image: url("data:image/svg+xml,%3Csvg width='420' height='520' viewBox='0 0 420 520' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M40 80C120 40 180 140 250 110C320 80 360 20 400 60' stroke='%23111111' stroke-opacity='0.12' stroke-width='1.4'/%3E%3Cpath d='M20 180C100 150 150 230 230 200C310 170 350 240 400 210' stroke='%23111111' stroke-opacity='0.1' stroke-width='1.4'/%3E%3Cpath d='M30 300C110 260 170 340 250 310C330 280 360 350 410 320' stroke='%23111111' stroke-opacity='0.1' stroke-width='1.4'/%3E%3Cpath d='M10 420C90 380 160 460 240 430C320 400 360 470 410 440' stroke='%23111111' stroke-opacity='0.08' stroke-width='1.4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center 18%;
+  background-size: min(92vw, 420px);
+}
+
+.safe-bottom {
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
 }

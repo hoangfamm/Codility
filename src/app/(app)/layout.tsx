@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { AppNav } from "@/components/AppNav";
+import { BottomNav } from "@/components/BottomNav";
 import { getSession } from "@/lib/session";
 
 export default async function AppLayout({
@@ -11,9 +11,11 @@ export default async function AppLayout({
   if (!session) redirect("/dang-nhap");
 
   return (
-    <div className="min-h-screen">
-      <AppNav />
-      <main className="mx-auto max-w-3xl px-4 py-6 pb-16">{children}</main>
+    <div className="min-h-screen bg-[#111]">
+      <div className="mx-auto min-h-screen max-w-lg bg-[#f4f5f7]">
+        {children}
+        <BottomNav />
+      </div>
     </div>
   );
 }

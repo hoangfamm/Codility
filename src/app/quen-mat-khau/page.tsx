@@ -56,14 +56,16 @@ export default function QuenMatKhauPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-5 py-10">
-      <Link href="/" className="font-display text-3xl text-ink">
-        Viết đi!
+    <main className="mx-auto flex min-h-screen max-w-lg flex-col justify-center bg-white px-6 py-10">
+      <Link href="/" className="font-display text-sm font-bold tracking-[0.08em]">
+        VIẾT ĐI!
       </Link>
-      <h1 className="mt-6 text-2xl font-semibold">Quên mật khẩu</h1>
+      <h1 className="font-display mt-8 text-4xl font-extrabold tracking-tight">
+        Quên mật khẩu
+      </h1>
 
       {step === "request" ? (
-        <form onSubmit={requestOtp} className="mt-6 space-y-3">
+        <form onSubmit={requestOtp} className="mt-8 space-y-3">
           <input
             className="input-field"
             type="email"
@@ -72,12 +74,12 @@ export default function QuenMatKhauPage() {
             onChange={(e) => setEmail(e.target.value)}
             required
           />
-          <button className="btn btn-primary w-full" disabled={loading}>
+          <button className="btn btn-primary w-full py-4" disabled={loading}>
             {loading ? "Đang gửi…" : "Gửi OTP"}
           </button>
         </form>
       ) : (
-        <form onSubmit={resetPassword} className="mt-6 space-y-3">
+        <form onSubmit={resetPassword} className="mt-8 space-y-3">
           <input
             className="input-field"
             placeholder="OTP"
@@ -94,21 +96,21 @@ export default function QuenMatKhauPage() {
             required
             minLength={8}
           />
-          <button className="btn btn-primary w-full" disabled={loading}>
+          <button className="btn btn-primary w-full py-4" disabled={loading}>
             {loading ? "Đang đổi…" : "Đổi mật khẩu"}
           </button>
         </form>
       )}
 
       {devCode ? (
-        <p className="mt-3 text-sm text-[var(--warn)]">OTP (dev): {devCode}</p>
+        <p className="mt-3 rounded-2xl bg-[var(--pastel-yellow)] px-3 py-2 text-sm">
+          OTP (dev): <strong>{devCode}</strong>
+        </p>
       ) : null}
-      {message ? (
-        <p className="mt-3 text-sm text-[var(--ok)]">{message}</p>
-      ) : null}
+      {message ? <p className="mt-3 text-sm text-[var(--ok)]">{message}</p> : null}
       {error ? <p className="mt-3 text-sm text-[var(--danger)]">{error}</p> : null}
-      <p className="mt-4 text-sm">
-        <Link href="/dang-nhap" className="text-[var(--accent)]">
+      <p className="mt-6 text-sm">
+        <Link href="/dang-nhap" className="font-semibold text-black">
           Về đăng nhập
         </Link>
       </p>
