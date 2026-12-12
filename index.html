@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday, Jil — Accessibility Vietnam</title>
+  <meta name="description" content="A birthday card for Jil J Sta Ana from the Accessibility Vietnam team." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #16303a;
+      --ink-soft: #3a5863;
+      --paper: #fff8f1;
+      --paper-deep: #f3e6d8;
+      --sea: #1f6f78;
+      --sea-deep: #0f4a52;
+      --blush: #e8a07a;
+      --gold: #c9a06a;
+      --mist: rgba(255, 248, 241, 0.72);
+      --shadow: 0 18px 50px rgba(15, 74, 82, 0.18);
+      --radius: 18px;
+      --font-display: "Fraunces", Georgia, serif;
+      --font-body: "Outfit", "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: var(--font-body);
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 55% at 15% 10%, rgba(232, 160, 122, 0.35), transparent 55%),
+        radial-gradient(ellipse 70% 50% at 90% 20%, rgba(31, 111, 120, 0.28), transparent 50%),
+        radial-gradient(ellipse 60% 45% at 50% 100%, rgba(201, 160, 106, 0.22), transparent 55%),
+        linear-gradient(165deg, #f7ebe0 0%, #d9ebe8 42%, #b7d4d2 100%);
+      overflow-x: hidden;
+    }
+
+    .sky {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(2px);
+      opacity: 0.55;
+      animation: drift 18s ease-in-out infinite;
+    }
+
+    .orb-a {
+      width: 220px;
+      height: 220px;
+      top: 8%;
+      left: -40px;
+      background: radial-gradient(circle at 30% 30%, #ffe0c8, transparent 70%);
+    }
+
+    .orb-b {
+      width: 280px;
+      height: 280px;
+      top: 35%;
+      right: -80px;
+      background: radial-gradient(circle at 40% 40%, #9fd4d0, transparent 70%);
+      animation-delay: -6s;
+    }
+
+    .orb-c {
+      width: 160px;
+      height: 160px;
+      bottom: 12%;
+      left: 25%;
+      background: radial-gradient(circle at 50% 50%, #f0c9a8, transparent 70%);
+      animation-delay: -11s;
+    }
+
+    @keyframes drift {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(18px, -24px, 0) scale(1.06); }
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      width: min(1080px, calc(100% - 2rem));
+      margin: 0 auto;
+      padding: 2.5rem 0 4rem;
+    }
+
+    /* —— Hero —— */
+    .hero {
+      min-height: calc(100vh - 3rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 1.25rem;
+      padding: 2rem 0 3rem;
+      animation: rise 1s ease both;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(28px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .brand {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 7vw, 4.4rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      color: var(--sea-deep);
+      max-width: 14ch;
+    }
+
+    .brand span {
+      display: block;
+      color: var(--sea);
+      font-weight: 500;
+      font-size: 0.72em;
+      margin-top: 0.15em;
+    }
+
+    .headline {
+      font-family: var(--font-display);
+      font-size: clamp(1.55rem, 3.8vw, 2.35rem);
+      font-weight: 500;
+      line-height: 1.2;
+      color: var(--ink);
+      max-width: 18ch;
+    }
+
+    .lede {
+      font-size: 1.05rem;
+      font-weight: 300;
+      line-height: 1.55;
+      color: var(--ink-soft);
+      max-width: 34ch;
+    }
+
+    .cta {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      margin-top: 0.75rem;
+      padding: 0.95rem 1.55rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--sea-deep), var(--sea));
+      color: #f7fffe;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      box-shadow: 0 12px 30px rgba(15, 74, 82, 0.28);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 36px rgba(15, 74, 82, 0.34);
+    }
+
+    .cta:focus-visible {
+      outline: 3px solid var(--blush);
+      outline-offset: 3px;
+    }
+
+    .cta:disabled {
+      opacity: 0.7;
+      cursor: default;
+      transform: none;
+    }
+
+    /* —— Team wish panel —— */
+    .team-panel {
+      display: none;
+      margin: 0.5rem 0 2.5rem;
+      padding: clamp(1.5rem, 4vw, 2.4rem);
+      background: var(--mist);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      animation: unfold 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .team-panel.is-open {
+      display: block;
+    }
+
+    @keyframes unfold {
+      from { opacity: 0; transform: translateY(20px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .team-panel h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.4rem, 3vw, 1.9rem);
+      margin-bottom: 0.85rem;
+      color: var(--sea-deep);
+    }
+
+    .team-panel p {
+      font-size: 1.05rem;
+      line-height: 1.7;
+      font-weight: 300;
+      color: var(--ink);
+      max-width: 62ch;
+    }
+
+    .team-panel .from {
+      margin-top: 1.25rem;
+      font-weight: 500;
+      color: var(--sea);
+    }
+
+    /* —— Individual cards —— */
+    .wishes {
+      display: none;
+      padding-top: 0.5rem;
+    }
+
+    .wishes.is-open {
+      display: block;
+      animation: rise 0.8s ease 0.15s both;
+    }
+
+    .wishes-intro {
+      margin-bottom: 1.4rem;
+    }
+
+    .wishes-intro h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 3.2vw, 2rem);
+      color: var(--sea-deep);
+      margin-bottom: 0.4rem;
+    }
+
+    .wishes-intro p {
+      color: var(--ink-soft);
+      font-weight: 300;
+      max-width: 40ch;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 1rem;
+    }
+
+    .person-card {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      background: rgba(255, 248, 241, 0.78);
+      border-radius: 16px;
+      padding: 1.15rem 1rem 1.25rem;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(15, 74, 82, 0.1);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+      font-family: var(--font-body);
+      color: var(--ink);
+      min-height: 150px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      animation: cardIn 0.55s ease both;
+    }
+
+    .person-card:nth-child(1) { animation-delay: 0.05s; }
+    .person-card:nth-child(2) { animation-delay: 0.1s; }
+    .person-card:nth-child(3) { animation-delay: 0.15s; }
+    .person-card:nth-child(4) { animation-delay: 0.2s; }
+    .person-card:nth-child(5) { animation-delay: 0.25s; }
+    .person-card:nth-child(6) { animation-delay: 0.3s; }
+    .person-card:nth-child(7) { animation-delay: 0.35s; }
+    .person-card:nth-child(8) { animation-delay: 0.4s; }
+    .person-card:nth-child(9) { animation-delay: 0.45s; }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .person-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 36px rgba(15, 74, 82, 0.16);
+      background: #fffaf4;
+    }
+
+    .person-card:focus-visible {
+      outline: 3px solid var(--sea);
+      outline-offset: 2px;
+    }
+
+    .avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #fff;
+      letter-spacing: 0.02em;
+    }
+
+    .person-card strong {
+      font-size: 0.98rem;
+      font-weight: 500;
+      line-height: 1.25;
+    }
+
+    .person-card .hint {
+      margin-top: auto;
+      font-size: 0.8rem;
+      color: var(--sea);
+      font-weight: 500;
+    }
+
+    /* —— Modal —— */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: grid;
+      place-items: center;
+      padding: 1.25rem;
+      background: rgba(14, 42, 48, 0.45);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .modal.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: min(560px, 100%);
+      max-height: min(80vh, 720px);
+      overflow: auto;
+      background: var(--paper);
+      border-radius: 20px;
+      padding: clamp(1.4rem, 4vw, 2rem);
+      box-shadow: 0 24px 60px rgba(8, 35, 40, 0.35);
+      transform: translateY(18px) scale(0.97);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+    }
+
+    .modal.is-open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .modal-top h3 {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--sea-deep);
+    }
+
+    .modal-message {
+      font-size: 1.05rem;
+      line-height: 1.7;
+      font-weight: 300;
+      white-space: pre-line;
+      color: var(--ink);
+    }
+
+    .modal-close {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 1.4rem;
+      padding: 0.55rem 0;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .modal-close:hover {
+      color: var(--sea-deep);
+    }
+
+    .footer-note {
+      margin-top: 2.5rem;
+      text-align: center;
+      color: var(--ink-soft);
+      font-size: 0.9rem;
+      font-weight: 300;
+      opacity: 0;
+    }
+
+    .footer-note.is-open {
+      opacity: 1;
+      transition: opacity 0.6s ease 0.4s;
+    }
+
+    @media (max-width: 560px) {
+      .page {
+        width: min(100% - 1.5rem, 1080px);
+      }
+
+      .hero {
+        min-height: calc(100svh - 2rem);
+        padding-top: 3rem;
+      }
+
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sky" aria-hidden="true">
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="orb orb-c"></div>
+  </div>
+
+  <main class="page">
+    <section class="hero" aria-labelledby="brand-title">
+      <p class="brand" id="brand-title">Accessibility Vietnam <span>with love</span></p>
+      <h1 class="headline">Happy Birthday, Jil J Sta Ana</h1>
+      <p class="lede">A little digital card from your team — open our shared wish first, then each teammate’s note.</p>
+      <button class="cta" id="teamWishBtn" type="button">
+        Open our wish from Accessibility Vietnam
+      </button>
+    </section>
+
+    <section class="team-panel" id="teamPanel" aria-live="polite" hidden>
+      <h2>From all of us</h2>
+      <p>
+        Dear Jil,<br /><br />
+        From the entire Accessibility Vietnam team — thank you for the leadership, warmth, and care you shared with us. You leave more than memories; you leave a standard of kindness and strength we will carry forward. Wherever this next chapter takes you, know that a whole team is cheering for you.<br /><br />
+        Happy Birthday. We are so grateful for you.
+      </p>
+      <p class="from">— Accessibility Vietnam</p>
+    </section>
+
+    <section class="wishes" id="wishesSection" aria-labelledby="wishes-title" hidden>
+      <div class="wishes-intro">
+        <h2 id="wishes-title">Wishes from your teammates</h2>
+        <p>Tap a card to open each personal birthday note.</p>
+      </div>
+      <div class="grid" id="cardGrid"></div>
+      <p class="footer-note" id="footerNote">With love, always — Accessibility Vietnam</p>
+    </section>
+  </main>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalName" hidden>
+    <div class="modal-card">
+      <div class="modal-top">
+        <div class="avatar" id="modalAvatar" aria-hidden="true"></div>
+        <h3 id="modalName"></h3>
+      </div>
+      <p class="modal-message" id="modalMessage"></p>
+      <button class="modal-close" id="modalClose" type="button">Close card</button>
+    </div>
+  </div>
+
+  <script>
+    const wishes = [
+      {
+        name: "Harlie Nguyen",
+        initials: "HN",
+        color: "#1f6f78",
+        message: "Happy Birthday, Jil! 🥳 Wishing you lots of happiness, good health, and beautiful moments with your family and loved ones. It’s been a pleasure having you with us. Hope this next chapter brings you plenty of fun, new experiences and time to enjoy the things you love. Have a wonderful day! ❤️"
+      },
+      {
+        name: "Leo Pham",
+        initials: "LP",
+        color: "#c4744e",
+        message: "Happy birthday, Jil! Thank you for always being here and being such a steady anchor. I’ll always cherish all the amazing memories we’ve made over the past three years. Wishing you all the best for the journey ahead!"
+      },
+      {
+        name: "Iris Le",
+        initials: "IL",
+        color: "#4d7c59",
+        message: "Happy Birthday, Jil! No matter where you are in the world, we will always cherish the days we worked together and hold you so dear to our hearts. Wishing you a year filled with joy, health, and wonderful adventures. Hope we get to reunite again very soon. Thanks for being my sister!"
+      },
+      {
+        name: "Yun Tran",
+        initials: "YT",
+        color: "#8a5a44",
+        message: "Happy Birthday, Jil! 🎉 Thank you for being such a supportive and inspiring leader. Wishing you all the best and a wonderful journey ahead, filled with happiness and success!"
+      },
+      {
+        name: "Catie Nguyen",
+        initials: "CN",
+        color: "#2f6b8a",
+        message: "Happy birthday Jill! Wishing you all the best!"
+      },
+      {
+        name: "Aster Nguyen",
+        initials: "AN",
+        color: "#5a7a3f",
+        message: "Happy birthday, Jil! Wishing you all the best, lots of happiness and success in your new journey. It was a pleasure having the chance to work with you, and hopefully our paths will cross again sometime in the future. Have an amazing birthday!"
+      },
+      {
+        name: "Ryo Luu",
+        initials: "RL",
+        color: "#b15d5d",
+        message: "Happy Birthday Jil!\n\nI hope you’re doing well and enjoying your new journey. I’m truly grateful for the opportunity to have worked with you and learned from you. Wishing you continued success, happiness, and many wonderful things ahead! ❤️"
+      },
+      {
+        name: "Amy Truong",
+        initials: "AT",
+        color: "#3f6b5a",
+        message: "Happy Birthday! Wishing you a wonderful day and a year ahead filled with happiness, good health and success. Thank you for your support and guidance."
+      },
+      {
+        name: "Stella Nguyen",
+        initials: "SN",
+        color: "#9a6b2f",
+        message: "Happy Birthday, Jil! 🥳🎂\n\nI hope your day is as wonderful and full of joy as you are! You’ve always been so friendly, enthusiastic, and supportive of everyone on the team. I’ve always loved your energy, and I hope this new year brings you lots of happiness, success, and exciting adventures. Keep spreading your positive energy and wonderful spirit wherever you go! ✨💛🎉"
+      }
+    ];
+
+    const teamWishBtn = document.getElementById("teamWishBtn");
+    const teamPanel = document.getElementById("teamPanel");
+    const wishesSection = document.getElementById("wishesSection");
+    const cardGrid = document.getElementById("cardGrid");
+    const footerNote = document.getElementById("footerNote");
+    const modal = document.getElementById("modal");
+    const modalName = document.getElementById("modalName");
+    const modalMessage = document.getElementById("modalMessage");
+    const modalAvatar = document.getElementById("modalAvatar");
+    const modalClose = document.getElementById("modalClose");
+
+    function revealTeamWish() {
+      teamPanel.hidden = false;
+      teamPanel.classList.add("is-open");
+      wishesSection.hidden = false;
+      wishesSection.classList.add("is-open");
+      footerNote.classList.add("is-open");
+      teamWishBtn.disabled = true;
+      teamWishBtn.textContent = "Our team wish is open";
+      teamPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function openWish(person) {
+      modalName.textContent = person.name;
+      modalMessage.textContent = person.message;
+      modalAvatar.textContent = person.initials;
+      modalAvatar.style.background = person.color;
+      modal.hidden = false;
+      requestAnimationFrame(() => modal.classList.add("is-open"));
+      modalClose.focus();
+    }
+
+    function closeWish() {
+      modal.classList.remove("is-open");
+      setTimeout(() => {
+        modal.hidden = true;
+      }, 280);
+    }
+
+    wishes.forEach((person) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "person-card";
+      btn.setAttribute("aria-label", `Open birthday wish from ${person.name}`);
+      btn.innerHTML = `
+        <span class="avatar" style="background:${person.color}" aria-hidden="true">${person.initials}</span>
+        <strong>${person.name}</strong>
+        <span class="hint">Open card →</span>
+      `;
+      btn.addEventListener("click", () => openWish(person));
+      cardGrid.appendChild(btn);
+    });
+
+    teamWishBtn.addEventListener("click", revealTeamWish);
+    modalClose.addEventListener("click", closeWish);
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) closeWish();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && modal.classList.contains("is-open")) {
+        closeWish();
+      }
+    });
+  </script>
+</body>
+</html>
