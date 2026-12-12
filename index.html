@@ -88,6 +88,16 @@
       width: min(440px, 100%);
       margin: 0 auto;
       padding: 1rem 0.85rem calc(2rem + var(--safe-bottom));
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .shell.is-expanded {
+      justify-content: flex-start;
+      padding-top: 1rem;
     }
 
     .card {
@@ -156,7 +166,8 @@
       border-radius: 14px;
       overflow: hidden;
       background: #ddd4c8;
-      aspect-ratio: 4 / 3;
+      aspect-ratio: 5 / 4;
+      max-height: min(42vh, 340px);
       box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
     }
 
@@ -719,6 +730,7 @@
     const modalClose = document.getElementById("modalClose");
 
     function revealTeamWish() {
+      document.querySelector(".shell").classList.add("is-expanded");
       teamPanel.hidden = false;
       teamPanel.classList.add("is-open");
       wishesSection.hidden = false;
