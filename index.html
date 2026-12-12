@@ -350,7 +350,12 @@
       transition: opacity 0.28s ease;
     }
 
+    .modal[hidden] {
+      display: none;
+    }
+
     .modal.is-open {
+      display: grid;
       opacity: 1;
       pointer-events: auto;
     }
