@@ -1,0 +1,49 @@
+export type TransportMode =
+  | 'car'
+  | 'walk'
+  | 'boat'
+  | 'bike'
+  | 'bus'
+  | 'flight'
+  | 'none'
+
+export type ActivityType =
+  | 'transport'
+  | 'food'
+  | 'sight'
+  | 'hotel'
+  | 'activity'
+  | 'shopping'
+
+export interface Activity {
+  id: string
+  startTime: string
+  endTime: string
+  type: ActivityType
+  title: string
+  address: string
+  note?: string
+  cost?: number
+  distanceFromPrevious?: string
+  transportMode?: TransportMode
+}
+
+export interface TripDay {
+  id: string
+  date: string
+  label: string
+  weekday: string
+  theme: string
+  activities: Activity[]
+}
+
+export interface Trip {
+  id: string
+  title: string
+  subtitle: string
+  dateRange: string
+  durationLabel: string
+  heroImage: string
+  heroCredit: string
+  days: TripDay[]
+}
