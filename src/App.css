@@ -579,6 +579,52 @@
   box-shadow: var(--shadow-card);
 }
 
+.expense-row.editable {
+  align-items: start;
+}
+
+.expense-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.expense-icon[data-cat='flight'] {
+  background: #e8eef8;
+  color: #2f4a73;
+}
+
+.expense-icon[data-cat='hotel'] {
+  background: #e8ecf5;
+  color: #4a5d8a;
+}
+
+.expense-icon[data-cat='food'] {
+  background: #f8ebe4;
+  color: #c45c3e;
+}
+
+.expense-icon[data-cat='transport'] {
+  background: #ebeff2;
+  color: #4f5f73;
+}
+
+.check-row {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 10px !important;
+  font-size: 0.88rem !important;
+  font-weight: 600 !important;
+  color: var(--ink) !important;
+}
+
+.check-row input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
 .expense-icon {
   width: 40px;
   height: 40px;

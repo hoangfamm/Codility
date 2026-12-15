@@ -61,4 +61,23 @@ export interface MemoryPhoto {
   createdAt: string
 }
 
+export type ExpenseCategory =
+  | 'flight'
+  | 'hotel'
+  | 'transport'
+  | 'food'
+  | 'ticket'
+  | 'other'
+
+export interface ExpenseItem {
+  id: string
+  title: string
+  detail: string
+  amount: number
+  category: ExpenseCategory
+  /** true = đã thanh toán / đã chốt */
+  paid: boolean
+}
+
 export type ActivityDraft = Omit<Activity, 'id'> & { id?: string }
+export type ExpenseDraft = Omit<ExpenseItem, 'id'> & { id?: string }

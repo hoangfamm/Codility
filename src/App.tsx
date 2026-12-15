@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ActivityForm } from './components/ActivityForm'
 import { DayPicker } from './components/DayPicker'
+import { ExpenseForm } from './components/ExpenseForm'
 import { Expenses } from './components/Expenses'
 import { Fab } from './components/Fab'
 import { Header } from './components/Header'
@@ -8,7 +9,7 @@ import { Memory } from './components/Memory'
 import { Notes } from './components/Notes'
 import { Timeline } from './components/Timeline'
 import { useTripStore } from './hooks/useTripStore'
-import type { Activity, ActivityDraft } from './types'
+import type { Activity, ActivityDraft, ExpenseDraft, ExpenseItem } from './types'
 import './App.css'
 
 function App() {
@@ -16,9 +17,13 @@ function App() {
     tripData,
     activityCount,
     photos,
+    expenses,
     addActivity,
     updateActivity,
     deleteActivity,
+    addExpense,
+    updateExpense,
+    deleteExpense,
     addPhoto,
     updatePhoto,
     deletePhoto,
@@ -26,37 +31,69 @@ function App() {
 
   const [activeTab, setActiveTab] = useState('itinerary')
   const [selectedDayId, setSelectedDayId] = useState(tripData.days[0].id)
-  const [formOpen, setFormOpen] = useState(false)
-  const [editing, setEditing] = useState<Activity | null>(null)
+
+  const [activityFormOpen, setActivityFormOpen] = useState(false)
+  const [editingActivity, setEditingActivity] = useState<Activity | null>(null)
+
+  const [expenseFormOpen, setExpenseFormOpen] = useState(false)
+  const [editingExpense, setEditingExpense] = useState<ExpenseItem | null>(null)
 
   const selectedDay =
     tripData.days.find((d) => d.id === selectedDayId) ?? tripData.days[0]
 
-  const openCreate = () => {
-    setEditing(null)
-    setFormOpen(true)
+  const openCreateActivity = () => {
+    setEditingActivity(null)
+    setActivityFormOpen(true)
   }
 
-  const openEdit = (activity: Activity) => {
-    setEditing(activity)
-    setFormOpen(true)
+  const openEditActivity = (activity: Activity) => {
+    setEditingActivity(activity)
+    setActivityFormOpen(true)
   }
 
-  const handleSubmit = (draft: ActivityDraft) => {
-    if (editing) {
-      updateActivity(selectedDay.id, editing.id, draft)
+  const handleActivitySubmit = (draft: ActivityDraft) => {
+    if (editingActivity) {
+      updateActivity(selectedDay.id, editingActivity.id, draft)
     } else {
       addActivity(selectedDay.id, draft)
     }
-    setFormOpen(false)
-    setEditing(null)
+    setActivityFormOpen(false)
+    setEditingActivity(null)
   }
 
-  const handleDelete = (activity: Activity) => {
+  const handleActivityDelete = (activity: Activity) => {
     if (confirm(`Xóa “${activity.title}”?`)) {
       deleteActivity(selectedDay.id, activity.id)
     }
   }
+
+  const openCreateExpense = () => {
+    setEditingExpense(null)
+    setExpenseFormOpen(true)
+  }
+
+  const openEditExpense = (item: ExpenseItem) => {
+    setEditingExpense(item)
+    setExpenseFormOpen(true)
+  }
+
+  const handleExpenseSubmit = (draft: ExpenseDraft) => {
+    if (editingExpense) {
+      updateExpense(editingExpense.id, draft)
+    } else {
+      addExpense(draft)
+    }
+    setExpenseFormOpen(false)
+    setEditingExpense(null)
+  }
+
+  const handleExpenseDelete = (item: ExpenseItem) => {
+    if (confirm(`Xóa khoản “${item.title}”?`)) {
+      deleteExpense(item.id)
+    }
+  }
+
+  const showFab = activeTab === 'itinerary' || activeTab === 'expenses'
 
   return (
     <div className="app-shell">
@@ -80,12 +117,18 @@ function App() {
               <p className="day-theme">{selectedDay.theme}</p>
               <Timeline
                 day={selectedDay}
-                onEdit={openEdit}
-                onDelete={handleDelete}
+                onEdit={openEditActivity}
+                onDelete={handleActivityDelete}
               />
             </>
           )}
-          {activeTab === 'expenses' && <Expenses tripData={tripData} />}
+          {activeTab === 'expenses' && (
+            <Expenses
+              expenses={expenses}
+              onEdit={openEditExpense}
+              onDelete={handleExpenseDelete}
+            />
+          )}
           {activeTab === 'memory' && (
             <Memory
               photos={photos}
@@ -97,17 +140,34 @@ function App() {
           {activeTab === 'notes' && <Notes />}
         </main>
 
-        {activeTab === 'itinerary' && <Fab onAdd={openCreate} />}
+        {showFab && (
+          <Fab
+            onAdd={
+              activeTab === 'expenses' ? openCreateExpense : openCreateActivity
+            }
+          />
+        )}
 
         <ActivityForm
-          open={formOpen}
-          mode={editing ? 'edit' : 'create'}
-          initial={editing}
+          open={activityFormOpen}
+          mode={editingActivity ? 'edit' : 'create'}
+          initial={editingActivity}
           onClose={() => {
-            setFormOpen(false)
-            setEditing(null)
+            setActivityFormOpen(false)
+            setEditingActivity(null)
           }}
-          onSubmit={handleSubmit}
+          onSubmit={handleActivitySubmit}
+        />
+
+        <ExpenseForm
+          open={expenseFormOpen}
+          mode={editingExpense ? 'edit' : 'create'}
+          initial={editingExpense}
+          onClose={() => {
+            setExpenseFormOpen(false)
+            setEditingExpense(null)
+          }}
+          onSubmit={handleExpenseSubmit}
         />
       </div>
     </div>

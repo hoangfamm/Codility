@@ -1,9 +1,18 @@
 import { useCallback, useEffect, useState } from 'react'
+import { seedExpenses } from '../data/expenses'
 import { trip as seedTrip } from '../data/trip'
-import type { Activity, ActivityDraft, MemoryPhoto, Trip } from '../types'
+import type {
+  Activity,
+  ActivityDraft,
+  ExpenseDraft,
+  ExpenseItem,
+  MemoryPhoto,
+  Trip,
+} from '../types'
 
 const TRIP_KEY = 'ninh-binh-trip:v4'
 const MEMORY_KEY = 'ninh-binh-memory:v1'
+const EXPENSE_KEY = 'ninh-binh-expenses:v1'
 
 function loadTrip(): Trip {
   try {
@@ -25,6 +34,16 @@ function loadPhotos(): MemoryPhoto[] {
   return []
 }
 
+function loadExpenses(): ExpenseItem[] {
+  try {
+    const raw = localStorage.getItem(EXPENSE_KEY)
+    if (raw) return JSON.parse(raw) as ExpenseItem[]
+  } catch {
+    /* ignore */
+  }
+  return structuredClone(seedExpenses)
+}
+
 function uid(prefix: string) {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
 }
@@ -32,6 +51,7 @@ function uid(prefix: string) {
 export function useTripStore() {
   const [tripData, setTripData] = useState<Trip>(() => loadTrip())
   const [photos, setPhotos] = useState<MemoryPhoto[]>(() => loadPhotos())
+  const [expenses, setExpenses] = useState<ExpenseItem[]>(() => loadExpenses())
 
   useEffect(() => {
     localStorage.setItem(TRIP_KEY, JSON.stringify(tripData))
@@ -40,6 +60,10 @@ export function useTripStore() {
   useEffect(() => {
     localStorage.setItem(MEMORY_KEY, JSON.stringify(photos))
   }, [photos])
+
+  useEffect(() => {
+    localStorage.setItem(EXPENSE_KEY, JSON.stringify(expenses))
+  }, [expenses])
 
   const activityCount = tripData.days.reduce(
     (sum, d) => sum + d.activities.length,
@@ -101,8 +125,37 @@ export function useTripStore() {
     }))
   }, [])
 
-  const resetTrip = useCallback(() => {
-    setTripData(structuredClone(seedTrip))
+  const addExpense = useCallback((draft: ExpenseDraft) => {
+    setExpenses((prev) => [
+      ...prev,
+      {
+        ...draft,
+        id: uid('exp'),
+        title: draft.title.trim(),
+        detail: draft.detail.trim(),
+        amount: Number(draft.amount) || 0,
+      },
+    ])
+  }, [])
+
+  const updateExpense = useCallback((id: string, draft: ExpenseDraft) => {
+    setExpenses((prev) =>
+      prev.map((item) =>
+        item.id === id
+          ? {
+              ...draft,
+              id,
+              title: draft.title.trim(),
+              detail: draft.detail.trim(),
+              amount: Number(draft.amount) || 0,
+            }
+          : item,
+      ),
+    )
+  }, [])
+
+  const deleteExpense = useCallback((id: string) => {
+    setExpenses((prev) => prev.filter((item) => item.id !== id))
   }, [])
 
   const addPhoto = useCallback((dataUrl: string, caption: string) => {
@@ -131,10 +184,13 @@ export function useTripStore() {
     tripData,
     activityCount,
     photos,
+    expenses,
     addActivity,
     updateActivity,
     deleteActivity,
-    resetTrip,
+    addExpense,
+    updateExpense,
+    deleteExpense,
     addPhoto,
     updatePhoto,
     deletePhoto,
