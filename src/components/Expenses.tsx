@@ -71,15 +71,6 @@ export function Expenses({
         </div>
       </div>
 
-      <div className="expense-split">
-        <p>
-          Mỗi người (tổng): <strong>{formatVnd(money.perPerson)}</strong>
-        </p>
-        <p>
-          Mỗi người (đã trả): <strong>{formatVnd(money.perPersonPaid)}</strong>
-        </p>
-      </div>
-
       <div className={`sync-banner${money.inSync ? ' ok' : ' bad'}`}>
         {money.inSync ? (
           <span>
