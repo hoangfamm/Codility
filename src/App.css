@@ -542,7 +542,29 @@
 }
 
 .expense-summary.three {
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.expense-summary.three > div {
+  min-width: 0;
+  padding: 12px 10px;
+}
+
+.expense-summary.three .expense-total,
+.expense-summary.three .expense-locked-value,
+.expense-summary.three .expense-total.sm {
+  font-size: 0.92rem;
+  word-break: break-word;
+}
+
+@media (max-width: 400px) {
+  .expense-summary.three {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .expense-summary.three > div:last-child {
+    grid-column: 1 / -1;
+  }
 }
 
 .expense-total.sm {
