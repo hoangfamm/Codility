@@ -4,9 +4,11 @@ import type { Trip } from '../types'
 export const trip: Trip = {
   id: 'hanoi-ninhbinh-4n3d-2027',
   title: 'Hà Nội – Ninh Bình 4N3Đ 2027',
-  subtitle: '2 ngày Hà Nội · Emerald Ninh Bình · về SGN',
+  subtitle: '2 người · Hà Nội → Emerald Ninh Bình · về SGN',
   dateRange: '1/1 – 4/1/2027',
   durationLabel: '4 ngày',
+  travelers: 2,
+  travelerNames: ['Phạm Việt Hoàng', 'Nguyễn Thị Hiền Thảo'],
   heroImage:
     'https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1400&q=80',
   heroCredit: 'Tràng An, Ninh Bình',

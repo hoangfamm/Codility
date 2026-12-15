@@ -538,7 +538,72 @@
   display: grid;
   grid-template-columns: 1.3fr 1fr;
   gap: 12px;
-  margin-bottom: 18px;
+  margin-bottom: 12px;
+}
+
+.expense-summary.three {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+.expense-total.sm {
+  font-size: 1.05rem;
+}
+
+.expense-split {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: var(--shadow-card);
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+
+.expense-split strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.sync-banner {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.sync-banner.ok {
+  background: #e7f3ec;
+  color: #1f6b45;
+}
+
+.sync-banner.bad {
+  background: #fdecea;
+  color: #9b2c2c;
+}
+
+.text-btn {
+  color: inherit;
+  text-decoration: underline;
+  font-weight: 800;
+}
+
+.link-badge {
+  display: inline-flex;
+  margin-left: 6px;
+  color: #4a5d8a;
+  vertical-align: middle;
+}
+
+.form-hint {
+  font-size: 0.78rem;
+  color: var(--ink-faint);
+  line-height: 1.4;
+  margin: 0;
 }
 
 .expense-summary > div {

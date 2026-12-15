@@ -44,7 +44,8 @@ export function Header({
         <h1 className="hero-title">{trip.title}</h1>
         <div className="hero-meta-row">
           <p className="hero-meta">
-            {trip.dateRange} · {trip.durationLabel} · {activityCount} hoạt động
+            {trip.dateRange} · {trip.durationLabel} · {trip.travelers} người ·{' '}
+            {activityCount} hoạt động
           </p>
           <button
             type="button"

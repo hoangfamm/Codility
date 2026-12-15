@@ -43,6 +43,8 @@ export function ExpenseForm({
       title: draft.title.trim(),
       detail: draft.detail.trim(),
       amount: Number(draft.amount) || 0,
+      activityId: draft.activityId ?? initial?.activityId,
+      dayId: draft.dayId ?? initial?.dayId,
     })
   }
 
@@ -131,8 +133,15 @@ export function ExpenseForm({
                 setDraft((d) => ({ ...d, paid: e.target.checked }))
               }
             />
-            <span>Đã thanh toán / đã chốt</span>
+            <span>Tiền đã thanh toán</span>
           </label>
+
+          {initial?.activityId && (
+            <p className="form-hint">
+              Khoản này đang gắn lịch trình — sửa số tiền sẽ cập nhật card
+              tương ứng.
+            </p>
+          )}
 
           <div className="modal-actions">
             <button type="button" className="btn-ghost" onClick={onClose}>

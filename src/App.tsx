@@ -18,6 +18,7 @@ function App() {
     activityCount,
     photos,
     expenses,
+    money,
     addActivity,
     updateActivity,
     deleteActivity,
@@ -27,6 +28,7 @@ function App() {
     addPhoto,
     updatePhoto,
     deletePhoto,
+    resetMoneyFromItinerary,
   } = useTripStore()
 
   const [activeTab, setActiveTab] = useState('itinerary')
@@ -125,8 +127,18 @@ function App() {
           {activeTab === 'expenses' && (
             <Expenses
               expenses={expenses}
+              money={money}
               onEdit={openEditExpense}
               onDelete={handleExpenseDelete}
+              onReset={() => {
+                if (
+                  confirm(
+                    'Đồng bộ lại chi phí từ lịch trình gốc? Mọi chỉnh sửa chi phí thủ công sẽ mất.',
+                  )
+                ) {
+                  resetMoneyFromItinerary()
+                }
+              }}
             />
           )}
           {activeTab === 'memory' && (

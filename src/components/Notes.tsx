@@ -1,23 +1,27 @@
 const notes = [
   {
-    title: 'Lịch tổng quan',
-    body: '1–2/1 ở Hà Nội (Saigon Aroma). 3/1 đi Emerald Ninh Bình. 4/1 về Nội Bài rồi bay SGN.',
+    title: 'Đoàn 2 người',
+    body: 'Phạm Việt Hoàng & Nguyễn Thị Hiền Thảo. Tab Chi phí có chia mỗi người theo tổng / đã thanh toán.',
   },
   {
-    title: 'Khách sạn',
-    body: 'Saigon Aroma: đêm 1/1 & 2/1 (1.200.000đ). Emerald Resort Ninh Bình: đêm 3/1 (1.550.000đ), checkout sáng 4/1.',
+    title: 'Lịch tổng quan',
+    body: '1–2/1 ở Hà Nội (Saigon Aroma). 3/1 Emerald Ninh Bình. 4/1 về Nội Bài rồi bay SGN.',
+  },
+  {
+    title: 'Tiền gắn lịch trình',
+    body: 'Mỗi địa điểm có chi phí sẽ tạo khoản tương ứng ở Chi phí (icon link). Sửa/xóa một bên sẽ đồng bộ số tiền với bên kia.',
   },
   {
     title: 'Vé máy bay chiều đi',
-    body: 'VietJet VJ1138 · 1/1/2027 · SGN 09:40 → HAN 11:50 · Mã 8SAZR3 · PHAM/VIET HOANG MR, NGUYEN/THI HIEN THAO MRS · 2.480.762đ.',
+    body: 'VietJet VJ1138 · 1/1/2027 · SGN 09:40 → HAN 11:50 · Mã 8SAZR3 · 2 người · 2.480.762đ (đã thanh toán).',
   },
   {
     title: 'Vé máy bay chiều về',
-    body: 'VietJet VJ171 · 4/1/2027 · HAN 12:50 → SGN 15:00. Hoàng: mã YEFJYE · Eco · 635.581đ. Thảo: mã PRYESU · VJ Deluxe · 1.240.381đ.',
+    body: 'VietJet VJ171 · 4/1 · HAN 12:50 → SGN 15:00. Hoàng YEFJYE Eco 635.581đ · Thảo PRYESU Deluxe 1.240.381đ (đã thanh toán).',
   },
   {
-    title: 'Gợi ý ngày Hà Nội',
-    body: 'Ngày 1: Hồ Gươm, Nhà thờ Lớn, food tour. Ngày 2: Lăng Bác, Hỏa Lò, Văn Miếu, Bảo tàng Quân sự — có thể chỉnh lại bằng nút sửa trên từng card.',
+    title: 'Khách sạn',
+    body: 'Aroma 1.200.000đ (2 đêm) · Emerald 1.550.000đ (1 đêm) — đã thanh toán.',
   },
 ]
 

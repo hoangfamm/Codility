@@ -23,10 +23,10 @@ export interface Activity {
   title: string
   address: string
   note?: string
+  /** Số tiền hiển thị — luôn đồng bộ với tổng các expense liên kết */
   cost?: number
   distanceFromPrevious?: string
   transportMode?: TransportMode
-  /** Chi tiết vé máy bay */
   airline?: string
   flightNumber?: string
   bookingCode?: string
@@ -49,6 +49,9 @@ export interface Trip {
   subtitle: string
   dateRange: string
   durationLabel: string
+  /** Số người đi — dùng chia bill */
+  travelers: number
+  travelerNames: string[]
   heroImage: string
   heroCredit: string
   days: TripDay[]
@@ -75,8 +78,11 @@ export interface ExpenseItem {
   detail: string
   amount: number
   category: ExpenseCategory
-  /** true = đã thanh toán / đã chốt */
+  /** true = tiền đã thanh toán */
   paid: boolean
+  /** Liên kết với hoạt động trên lịch trình (nếu có) */
+  activityId?: string
+  dayId?: string
 }
 
 export type ActivityDraft = Omit<Activity, 'id'> & { id?: string }
