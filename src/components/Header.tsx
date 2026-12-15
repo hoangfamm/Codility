@@ -9,10 +9,10 @@ interface HeaderProps {
 }
 
 const TABS = [
-  { id: 'itinerary', label: 'Itinerary' },
-  { id: 'expenses', label: 'Expenses' },
-  { id: 'memory', label: 'Memory' },
-  { id: 'notes', label: 'Notes' },
+  { id: 'itinerary', label: 'Lịch trình' },
+  { id: 'expenses', label: 'Chi phí' },
+  { id: 'memory', label: 'Kỉ niệm' },
+  { id: 'notes', label: 'Ghi chú' },
 ] as const
 
 export function Header({
@@ -32,10 +32,10 @@ export function Header({
       <div className="hero-shade" />
 
       <div className="hero-top">
-        <button type="button" className="icon-btn" aria-label="Back">
+        <button type="button" className="icon-btn" aria-label="Quay lại">
           <ArrowLeft size={20} />
         </button>
-        <button type="button" className="icon-btn" aria-label="More">
+        <button type="button" className="icon-btn" aria-label="Thêm">
           <MoreHorizontal size={20} />
         </button>
       </div>
@@ -44,16 +44,29 @@ export function Header({
         <h1 className="hero-title">{trip.title}</h1>
         <div className="hero-meta-row">
           <p className="hero-meta">
-            {trip.dateRange} · {trip.durationLabel} · {activityCount}{' '}
-            {activityCount === 1 ? 'activity' : 'activities'}
+            {trip.dateRange} · {trip.durationLabel} · {activityCount} hoạt động
           </p>
-          <button type="button" className="icon-btn share-btn" aria-label="Share">
+          <button
+            type="button"
+            className="icon-btn share-btn"
+            aria-label="Chia sẻ"
+            onClick={() => {
+              if (navigator.share) {
+                void navigator.share({
+                  title: trip.title,
+                  url: window.location.href,
+                })
+              } else {
+                void navigator.clipboard.writeText(window.location.href)
+              }
+            }}
+          >
             <Share size={16} />
           </button>
         </div>
       </div>
 
-      <nav className="tab-rail" aria-label="Trip sections">
+      <nav className="tab-rail" aria-label="Mục chuyến đi">
         {TABS.map((tab) => (
           <button
             key={tab.id}

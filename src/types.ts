@@ -26,6 +26,12 @@ export interface Activity {
   cost?: number
   distanceFromPrevious?: string
   transportMode?: TransportMode
+  /** Chi tiết vé máy bay */
+  airline?: string
+  flightNumber?: string
+  bookingCode?: string
+  passengers?: string[]
+  cabinClass?: string
 }
 
 export interface TripDay {
@@ -47,3 +53,12 @@ export interface Trip {
   heroCredit: string
   days: TripDay[]
 }
+
+export interface MemoryPhoto {
+  id: string
+  dataUrl: string
+  caption: string
+  createdAt: string
+}
+
+export type ActivityDraft = Omit<Activity, 'id'> & { id?: string }

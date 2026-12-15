@@ -4,8 +4,12 @@ const notes = [
     body: '1–3/1 ở Saigon Aroma (1.200.000đ · 2 đêm). Chiều 3/1 chuyển Emerald Resort (1.550.000đ · 1 đêm), checkout sáng 4/1.',
   },
   {
-    title: 'Vé máy bay',
-    body: 'Đã mua đủ — tổng 4.400.000đ. Nhớ check-in online và có mặt sân bay sớm ngày 1/1 & 4/1.',
+    title: 'Vé máy bay chiều đi',
+    body: 'VietJet VJ1138 · 1/1/2027 · SGN 09:40 → HAN 11:50 · Mã đặt chỗ 8SAZR3 · Hạng VJ Deluxe · Hành khách: PHAM/VIET HOANG MR, NGUYEN/THI HIEN THAO MRS · 2.480.762đ.',
+  },
+  {
+    title: 'Vé máy bay chiều về',
+    body: 'VietJet VJ171 · 4/1/2027 · HAN 12:50 → SGN 15:00 · Mã đặt chỗ YEFJYE · Hạng Eco · Hành khách: PHAM/VIET HOANG MR · 635.581đ.',
   },
   {
     title: 'Di chuyển tại Ninh Bình',
