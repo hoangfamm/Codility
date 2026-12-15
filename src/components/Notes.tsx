@@ -13,7 +13,7 @@ const notes = [
   },
   {
     title: 'Vé máy bay chiều về',
-    body: 'VietJet VJ171 · 4/1/2027 · HAN 12:50 → SGN 15:00 · Mã YEFJYE · PHAM/VIET HOANG MR · 635.581đ.',
+    body: 'VietJet VJ171 · 4/1/2027 · HAN 12:50 → SGN 15:00. Hoàng: mã YEFJYE · Eco · 635.581đ. Thảo: mã PRYESU · VJ Deluxe · 1.240.381đ.',
   },
   {
     title: 'Gợi ý ngày Hà Nội',

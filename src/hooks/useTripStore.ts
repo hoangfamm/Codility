@@ -10,9 +10,9 @@ import type {
   Trip,
 } from '../types'
 
-const TRIP_KEY = 'ninh-binh-trip:v4'
+const TRIP_KEY = 'ninh-binh-trip:v5'
 const MEMORY_KEY = 'ninh-binh-memory:v1'
-const EXPENSE_KEY = 'ninh-binh-expenses:v1'
+const EXPENSE_KEY = 'ninh-binh-expenses:v2'
 
 function loadTrip(): Trip {
   try {
