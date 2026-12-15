@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { trip as seedTrip } from '../data/trip'
 import type { Activity, ActivityDraft, MemoryPhoto, Trip } from '../types'
 
-const TRIP_KEY = 'ninh-binh-trip:v3'
+const TRIP_KEY = 'ninh-binh-trip:v4'
 const MEMORY_KEY = 'ninh-binh-memory:v1'
 
 function loadTrip(): Trip {
