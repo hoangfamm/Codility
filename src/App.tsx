@@ -8,8 +8,15 @@ import { Header } from './components/Header'
 import { Memory } from './components/Memory'
 import { Notes } from './components/Notes'
 import { Timeline } from './components/Timeline'
+import { TripMetaForm } from './components/TripMetaForm'
 import { useTripStore } from './hooks/useTripStore'
-import type { Activity, ActivityDraft, ExpenseDraft, ExpenseItem } from './types'
+import type {
+  Activity,
+  ActivityDraft,
+  ExpenseDraft,
+  ExpenseItem,
+  TripMetaDraft,
+} from './types'
 import './App.css'
 
 function App() {
@@ -33,6 +40,7 @@ function App() {
     updateNote,
     deleteNote,
     resyncMoney,
+    updateTripMeta,
   } = useTripStore()
 
   const [activeTab, setActiveTab] = useState('itinerary')
@@ -43,6 +51,7 @@ function App() {
 
   const [expenseFormOpen, setExpenseFormOpen] = useState(false)
   const [editingExpense, setEditingExpense] = useState<ExpenseItem | null>(null)
+  const [metaFormOpen, setMetaFormOpen] = useState(false)
 
   const selectedDay =
     tripData.days.find((d) => d.id === selectedDayId) ?? tripData.days[0]
@@ -99,7 +108,13 @@ function App() {
     }
   }
 
+  const handleMetaSubmit = (draft: TripMetaDraft) => {
+    updateTripMeta(draft)
+    setMetaFormOpen(false)
+  }
+
   const showFab = activeTab === 'itinerary' || activeTab === 'expenses'
+  const blurb = `${tripData.travelers} người · ${tripData.subtitle}`
 
   return (
     <div className="app-shell">
@@ -109,12 +124,13 @@ function App() {
           activityCount={activityCount}
           activeTab={activeTab}
           onTabChange={setActiveTab}
+          onEditMeta={() => setMetaFormOpen(true)}
         />
 
         <main className="main-panel">
           {activeTab === 'itinerary' && (
             <>
-              <p className="trip-blurb">{tripData.subtitle}</p>
+              <p className="trip-blurb">{blurb}</p>
               <DayPicker
                 days={tripData.days}
                 selectedId={selectedDayId}
@@ -183,6 +199,13 @@ function App() {
             setEditingExpense(null)
           }}
           onSubmit={handleExpenseSubmit}
+        />
+
+        <TripMetaForm
+          open={metaFormOpen}
+          trip={tripData}
+          onClose={() => setMetaFormOpen(false)}
+          onSubmit={handleMetaSubmit}
         />
       </div>
     </div>

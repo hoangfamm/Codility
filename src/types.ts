@@ -78,17 +78,30 @@ export type ExpenseCategory =
   | 'ticket'
   | 'other'
 
+/** Khoản chi áp dụng cho 1 người hay cả đoàn */
+export type ExpenseAppliesTo = 'one' | 'group'
+
 export interface ExpenseItem {
   id: string
   title: string
   detail: string
+  /** Số tiền thực chi (tổng của dòng này) */
   amount: number
   category: ExpenseCategory
   /** true = tiền đã thanh toán */
   paid: boolean
+  /** 1 người | cả đoàn */
+  appliesTo: ExpenseAppliesTo
   /** Liên kết với hoạt động trên lịch trình (nếu có) */
   activityId?: string
   dayId?: string
+}
+
+export interface TripMetaDraft {
+  title: string
+  subtitle: string
+  travelers: number
+  travelerNames: string[]
 }
 
 export type ActivityDraft = Omit<Activity, 'id'> & { id?: string }

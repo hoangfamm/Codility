@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
-import { EXPENSE_CATEGORY_LABELS } from '../data/expenses'
-import type { ExpenseCategory, ExpenseDraft, ExpenseItem } from '../types'
+import { APPLIES_TO_LABELS, EXPENSE_CATEGORY_LABELS } from '../data/expenses'
+import type {
+  ExpenseAppliesTo,
+  ExpenseCategory,
+  ExpenseDraft,
+  ExpenseItem,
+} from '../types'
 
 interface ExpenseFormProps {
   open: boolean
@@ -17,6 +22,7 @@ const emptyDraft = (): ExpenseDraft => ({
   amount: 0,
   category: 'other',
   paid: false,
+  appliesTo: 'group',
 })
 
 export function ExpenseForm({
@@ -124,6 +130,30 @@ export function ExpenseForm({
               </select>
             </label>
           </div>
+
+          <label>
+            Áp dụng cho
+            <select
+              value={draft.appliesTo ?? 'group'}
+              onChange={(e) =>
+                setDraft((d) => ({
+                  ...d,
+                  appliesTo: e.target.value as ExpenseAppliesTo,
+                }))
+              }
+            >
+              {Object.entries(APPLIES_TO_LABELS).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="form-hint">
+            Số tiền là tổng thực chi của dòng này. Chọn “1 người” nếu chỉ của
+            một thành viên (vd. vé máy bay riêng); “Cả đoàn” nếu chia chung
+            (khách sạn, xe, ăn…).
+          </p>
 
           <label className="check-row">
             <input

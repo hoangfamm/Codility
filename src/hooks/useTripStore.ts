@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
+  appliesToFromActivity,
   buildExpensesFromTrip,
   categoryFromActivity,
+  normalizeExpenses,
   syncActivityCostsFromExpenses,
 } from '../data/expenses'
 import { seedNotes } from '../data/notes'
@@ -14,6 +16,7 @@ import type {
   MemoryPhoto,
   NoteItem,
   Trip,
+  TripMetaDraft,
 } from '../types'
 
 /** Keys ổn định — không bump khi deploy để giữ data người dùng */
@@ -79,10 +82,10 @@ function loadPhotos(): MemoryPhoto[] {
 }
 
 function loadExpenses(tripData: Trip): ExpenseItem[] {
-  return (
+  const loaded =
     loadFirst<ExpenseItem[]>(EXPENSE_KEY, EXPENSE_LEGACY) ??
     buildExpensesFromTrip(tripData)
-  )
+  return normalizeExpenses(loaded)
 }
 
 function loadNotes(): NoteItem[] {
@@ -196,6 +199,7 @@ export function useTripStore() {
         category: categoryFromActivity(activity),
         paid:
           activity.transportMode === 'flight' || activity.type === 'hotel',
+        appliesTo: appliesToFromActivity(activity),
         activityId,
         dayId,
       }
@@ -225,6 +229,7 @@ export function useTripStore() {
                 category: categoryFromActivity(activityLike),
                 paid:
                   draft.transportMode === 'flight' || draft.type === 'hotel',
+                appliesTo: appliesToFromActivity(activityLike),
                 activityId,
                 dayId,
               },
@@ -300,6 +305,7 @@ export function useTripStore() {
       title: draft.title.trim(),
       detail: draft.detail.trim(),
       amount: Number(draft.amount) || 0,
+      appliesTo: draft.appliesTo ?? 'group',
     }
     setExpensesAndSyncTrip((prev) => [...prev, item])
   }, [setExpensesAndSyncTrip])
@@ -378,6 +384,16 @@ export function useTripStore() {
     setTripData((trip) => applyExpenseSumToTrip(trip, expenses))
   }, [expenses])
 
+  const updateTripMeta = useCallback((draft: TripMetaDraft) => {
+    setTripData((prev) => ({
+      ...prev,
+      title: draft.title,
+      subtitle: draft.subtitle,
+      travelers: draft.travelers,
+      travelerNames: draft.travelerNames,
+    }))
+  }, [])
+
   return {
     tripData,
     activityCount,
@@ -398,5 +414,6 @@ export function useTripStore() {
     updateNote,
     deleteNote,
     resyncMoney,
+    updateTripMeta,
   }
 }

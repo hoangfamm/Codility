@@ -10,7 +10,7 @@ import {
   Link2,
   type LucideIcon,
 } from 'lucide-react'
-import { EXPENSE_CATEGORY_LABELS } from '../data/expenses'
+import { APPLIES_TO_LABELS, EXPENSE_CATEGORY_LABELS } from '../data/expenses'
 import { formatVnd } from '../data/trip'
 import type { ExpenseCategory, ExpenseItem } from '../types'
 
@@ -53,7 +53,7 @@ export function Expenses({
   return (
     <section className="panel expenses">
       <p className="panel-kicker">
-        Đoàn {money.travelers} người · chi phí gắn lịch trình
+        Đoàn {money.travelers} người · mỗi khoản ghi rõ 1 người / cả đoàn
       </p>
 
       <div className="expense-summary three">
@@ -114,6 +114,8 @@ export function Expenses({
                   </p>
                   <p className="expense-detail">
                     {EXPENSE_CATEGORY_LABELS[item.category]}
+                    {' · '}
+                    {APPLIES_TO_LABELS[item.appliesTo ?? 'group']}
                     {item.detail ? ` · ${item.detail}` : ''}
                     {item.paid
                       ? ' · đã thanh toán'

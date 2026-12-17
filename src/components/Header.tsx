@@ -1,4 +1,4 @@
-import { Share } from 'lucide-react'
+import { Pencil, Share } from 'lucide-react'
 import type { Trip } from '../types'
 
 interface HeaderProps {
@@ -6,6 +6,7 @@ interface HeaderProps {
   activityCount: number
   activeTab: string
   onTabChange: (tab: string) => void
+  onEditMeta: () => void
 }
 
 const TABS = [
@@ -20,6 +21,7 @@ export function Header({
   activityCount,
   activeTab,
   onTabChange,
+  onEditMeta,
 }: HeaderProps) {
   return (
     <header className="hero">
@@ -32,7 +34,18 @@ export function Header({
       <div className="hero-shade" />
 
       <div className="hero-body">
-        <h1 className="hero-title">{trip.title}</h1>
+        <div className="hero-title-row">
+          <h1 className="hero-title">{trip.title}</h1>
+          <button
+            type="button"
+            className="icon-btn share-btn"
+            aria-label="Chỉnh tên tour và số người"
+            title="Chỉnh tour"
+            onClick={onEditMeta}
+          >
+            <Pencil size={15} />
+          </button>
+        </div>
         <div className="hero-meta-row">
           <p className="hero-meta">
             {trip.dateRange} · {trip.durationLabel} · {trip.travelers} người ·{' '}
@@ -56,6 +69,9 @@ export function Header({
             <Share size={16} />
           </button>
         </div>
+        {trip.travelerNames?.length > 0 && (
+          <p className="hero-travelers">{trip.travelerNames.join(' · ')}</p>
+        )}
       </div>
 
       <nav className="tab-rail" aria-label="Mục chuyến đi">
