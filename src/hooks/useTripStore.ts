@@ -2,9 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   buildExpensesFromTrip,
   categoryFromActivity,
-  seedExpenses,
   syncActivityCostsFromExpenses,
 } from '../data/expenses'
+import { seedNotes } from '../data/notes'
 import { trip as seedTrip } from '../data/trip'
 import type {
   Activity,
@@ -12,52 +12,81 @@ import type {
   ExpenseDraft,
   ExpenseItem,
   MemoryPhoto,
+  NoteItem,
   Trip,
 } from '../types'
 
-const TRIP_KEY = 'ninh-binh-trip:v6'
-const MEMORY_KEY = 'ninh-binh-memory:v1'
-const EXPENSE_KEY = 'ninh-binh-expenses:v3'
+/** Keys ổn định — không bump khi deploy để giữ data người dùng */
+const TRIP_KEY = 'ninh-binh-trip'
+const MEMORY_KEY = 'ninh-binh-memory'
+const EXPENSE_KEY = 'ninh-binh-expenses'
+const NOTES_KEY = 'ninh-binh-notes'
+
+const TRIP_LEGACY = ['ninh-binh-trip:v6', 'ninh-binh-trip:v5', 'ninh-binh-trip:v4']
+const EXPENSE_LEGACY = [
+  'ninh-binh-expenses:v3',
+  'ninh-binh-expenses:v2',
+  'ninh-binh-expenses:v1',
+]
+const MEMORY_LEGACY = ['ninh-binh-memory:v1']
 
 function uid(prefix: string) {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
 }
 
-function loadTrip(): Trip {
+function readJson<T>(key: string): T | null {
   try {
-    const raw = localStorage.getItem(TRIP_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw) as Trip
-      if (!parsed.travelers) {
-        parsed.travelers = 2
-        parsed.travelerNames = seedTrip.travelerNames
-      }
-      return parsed
-    }
+    const raw = localStorage.getItem(key)
+    if (!raw) return null
+    return JSON.parse(raw) as T
   } catch {
-    /* ignore */
+    return null
+  }
+}
+
+function loadFirst<T>(primary: string, legacy: string[]): T | null {
+  const current = readJson<T>(primary)
+  if (current) return current
+  for (const key of legacy) {
+    const found = readJson<T>(key)
+    if (found) {
+      // Migrate sang key ổn định, không đụng seed
+      try {
+        localStorage.setItem(primary, JSON.stringify(found))
+      } catch {
+        /* ignore */
+      }
+      return found
+    }
+  }
+  return null
+}
+
+function loadTrip(): Trip {
+  const parsed = loadFirst<Trip>(TRIP_KEY, TRIP_LEGACY)
+  if (parsed) {
+    if (!parsed.travelers) {
+      parsed.travelers = 2
+      parsed.travelerNames = seedTrip.travelerNames
+    }
+    return parsed
   }
   return structuredClone(seedTrip)
 }
 
 function loadPhotos(): MemoryPhoto[] {
-  try {
-    const raw = localStorage.getItem(MEMORY_KEY)
-    if (raw) return JSON.parse(raw) as MemoryPhoto[]
-  } catch {
-    /* ignore */
-  }
-  return []
+  return loadFirst<MemoryPhoto[]>(MEMORY_KEY, MEMORY_LEGACY) ?? []
 }
 
 function loadExpenses(tripData: Trip): ExpenseItem[] {
-  try {
-    const raw = localStorage.getItem(EXPENSE_KEY)
-    if (raw) return JSON.parse(raw) as ExpenseItem[]
-  } catch {
-    /* ignore */
-  }
-  return buildExpensesFromTrip(tripData)
+  return (
+    loadFirst<ExpenseItem[]>(EXPENSE_KEY, EXPENSE_LEGACY) ??
+    buildExpensesFromTrip(tripData)
+  )
+}
+
+function loadNotes(): NoteItem[] {
+  return loadFirst<NoteItem[]>(NOTES_KEY, []) ?? structuredClone(seedNotes)
 }
 
 function applyExpenseSumToTrip(
@@ -77,6 +106,7 @@ export function useTripStore() {
   const [expenses, setExpenses] = useState<ExpenseItem[]>(() =>
     loadExpenses(loadTrip()),
   )
+  const [notes, setNotes] = useState<NoteItem[]>(() => loadNotes())
 
   useEffect(() => {
     localStorage.setItem(TRIP_KEY, JSON.stringify(tripData))
@@ -89,6 +119,10 @@ export function useTripStore() {
   useEffect(() => {
     localStorage.setItem(EXPENSE_KEY, JSON.stringify(expenses))
   }, [expenses])
+
+  useEffect(() => {
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes))
+  }, [notes])
 
   const activityCount = tripData.days.reduce(
     (sum, d) => sum + d.activities.length,
@@ -322,18 +356,34 @@ export function useTripStore() {
     setPhotos((prev) => prev.filter((p) => p.id !== id))
   }, [])
 
-  const resetMoneyFromItinerary = useCallback(() => {
-    const fresh = structuredClone(seedTrip)
-    const rebuilt = structuredClone(seedExpenses)
-    setTripData(applyExpenseSumToTrip(fresh, rebuilt))
-    setExpenses(rebuilt)
+  const addNote = useCallback((title: string, body: string) => {
+    setNotes((prev) => [
+      ...prev,
+      { id: uid('note'), title, body },
+    ])
   }, [])
+
+  const updateNote = useCallback((id: string, title: string, body: string) => {
+    setNotes((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, title, body } : n)),
+    )
+  }, [])
+
+  const deleteNote = useCallback((id: string) => {
+    setNotes((prev) => prev.filter((n) => n.id !== id))
+  }, [])
+
+  /** Chỉ sync số tiền lịch ↔ expense hiện có — không ghi đè data bằng seed */
+  const resyncMoney = useCallback(() => {
+    setTripData((trip) => applyExpenseSumToTrip(trip, expenses))
+  }, [expenses])
 
   return {
     tripData,
     activityCount,
     photos,
     expenses,
+    notes,
     money,
     addActivity,
     updateActivity,
@@ -344,6 +394,9 @@ export function useTripStore() {
     addPhoto,
     updatePhoto,
     deletePhoto,
-    resetMoneyFromItinerary,
+    addNote,
+    updateNote,
+    deleteNote,
+    resyncMoney,
   }
 }

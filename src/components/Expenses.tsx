@@ -84,7 +84,7 @@ export function Expenses({
               <>
                 {' · '}
                 <button type="button" className="text-btn" onClick={onReset}>
-                  Đồng bộ lại từ lịch
+                  Đồng bộ số tiền
                 </button>
               </>
             )}

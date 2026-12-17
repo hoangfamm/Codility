@@ -1,7 +1,14 @@
-import { Pencil, Receipt, Trash2, Users, Ticket } from 'lucide-react'
+import { MapPin, Pencil, Receipt, Trash2, Users, Ticket } from 'lucide-react'
 import type { Activity, TripDay } from '../types'
 import { formatVnd } from '../data/trip'
 import { activityIcons, transportIcons } from './icons'
+
+function openGoogleMaps(activity: Activity) {
+  const query = [activity.title, activity.address].filter(Boolean).join(' ')
+  if (!query.trim()) return
+  const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`
+  window.open(url, '_blank', 'noopener,noreferrer')
+}
 
 interface TimelineProps {
   day: TripDay
@@ -90,6 +97,15 @@ function ActivityRow({
             <TypeIcon size={18} strokeWidth={2} />
           </div>
           <div className="card-actions">
+            <button
+              type="button"
+              className="card-action maps"
+              aria-label="Mở Google Maps"
+              title="Google Maps"
+              onClick={() => openGoogleMaps(activity)}
+            >
+              <MapPin size={15} />
+            </button>
             <button
               type="button"
               className="card-action"

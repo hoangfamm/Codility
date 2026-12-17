@@ -1,4 +1,4 @@
-import { ArrowLeft, MoreHorizontal, Share } from 'lucide-react'
+import { Share } from 'lucide-react'
 import type { Trip } from '../types'
 
 interface HeaderProps {
@@ -30,15 +30,6 @@ export function Header({
         aria-label={trip.heroCredit}
       />
       <div className="hero-shade" />
-
-      <div className="hero-top">
-        <button type="button" className="icon-btn" aria-label="Quay lại">
-          <ArrowLeft size={20} />
-        </button>
-        <button type="button" className="icon-btn" aria-label="Thêm">
-          <MoreHorizontal size={20} />
-        </button>
-      </div>
 
       <div className="hero-body">
         <h1 className="hero-title">{trip.title}</h1>

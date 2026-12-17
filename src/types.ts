@@ -64,6 +64,12 @@ export interface MemoryPhoto {
   createdAt: string
 }
 
+export interface NoteItem {
+  id: string
+  title: string
+  body: string
+}
+
 export type ExpenseCategory =
   | 'flight'
   | 'hotel'
