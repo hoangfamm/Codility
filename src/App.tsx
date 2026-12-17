@@ -1,0 +1,215 @@
+import { useState } from 'react'
+import { ActivityForm } from './components/ActivityForm'
+import { DayPicker } from './components/DayPicker'
+import { ExpenseForm } from './components/ExpenseForm'
+import { Expenses } from './components/Expenses'
+import { Fab } from './components/Fab'
+import { Header } from './components/Header'
+import { Memory } from './components/Memory'
+import { Notes } from './components/Notes'
+import { Timeline } from './components/Timeline'
+import { TripMetaForm } from './components/TripMetaForm'
+import { useTripStore } from './hooks/useTripStore'
+import type {
+  Activity,
+  ActivityDraft,
+  ExpenseDraft,
+  ExpenseItem,
+  TripMetaDraft,
+} from './types'
+import './App.css'
+
+function App() {
+  const {
+    tripData,
+    activityCount,
+    photos,
+    expenses,
+    notes,
+    money,
+    addActivity,
+    updateActivity,
+    deleteActivity,
+    addExpense,
+    updateExpense,
+    deleteExpense,
+    addPhoto,
+    updatePhoto,
+    deletePhoto,
+    addNote,
+    updateNote,
+    deleteNote,
+    resyncMoney,
+    updateTripMeta,
+  } = useTripStore()
+
+  const [activeTab, setActiveTab] = useState('itinerary')
+  const [selectedDayId, setSelectedDayId] = useState(tripData.days[0].id)
+
+  const [activityFormOpen, setActivityFormOpen] = useState(false)
+  const [editingActivity, setEditingActivity] = useState<Activity | null>(null)
+
+  const [expenseFormOpen, setExpenseFormOpen] = useState(false)
+  const [editingExpense, setEditingExpense] = useState<ExpenseItem | null>(null)
+  const [metaFormOpen, setMetaFormOpen] = useState(false)
+
+  const selectedDay =
+    tripData.days.find((d) => d.id === selectedDayId) ?? tripData.days[0]
+
+  const openCreateActivity = () => {
+    setEditingActivity(null)
+    setActivityFormOpen(true)
+  }
+
+  const openEditActivity = (activity: Activity) => {
+    setEditingActivity(activity)
+    setActivityFormOpen(true)
+  }
+
+  const handleActivitySubmit = (draft: ActivityDraft) => {
+    if (editingActivity) {
+      updateActivity(selectedDay.id, editingActivity.id, draft)
+    } else {
+      addActivity(selectedDay.id, draft)
+    }
+    setActivityFormOpen(false)
+    setEditingActivity(null)
+  }
+
+  const handleActivityDelete = (activity: Activity) => {
+    if (confirm(`Xóa “${activity.title}”?`)) {
+      deleteActivity(selectedDay.id, activity.id)
+    }
+  }
+
+  const openCreateExpense = () => {
+    setEditingExpense(null)
+    setExpenseFormOpen(true)
+  }
+
+  const openEditExpense = (item: ExpenseItem) => {
+    setEditingExpense(item)
+    setExpenseFormOpen(true)
+  }
+
+  const handleExpenseSubmit = (draft: ExpenseDraft) => {
+    if (editingExpense) {
+      updateExpense(editingExpense.id, draft)
+    } else {
+      addExpense(draft)
+    }
+    setExpenseFormOpen(false)
+    setEditingExpense(null)
+  }
+
+  const handleExpenseDelete = (item: ExpenseItem) => {
+    if (confirm(`Xóa khoản “${item.title}”?`)) {
+      deleteExpense(item.id)
+    }
+  }
+
+  const handleMetaSubmit = (draft: TripMetaDraft) => {
+    updateTripMeta(draft)
+    setMetaFormOpen(false)
+  }
+
+  const showFab = activeTab === 'itinerary' || activeTab === 'expenses'
+  const blurb = `${tripData.travelers} người · ${tripData.subtitle}`
+
+  return (
+    <div className="app-shell">
+      <div className="phone-frame">
+        <Header
+          trip={tripData}
+          activityCount={activityCount}
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+          onEditMeta={() => setMetaFormOpen(true)}
+        />
+
+        <main className="main-panel">
+          {activeTab === 'itinerary' && (
+            <>
+              <p className="trip-blurb">{blurb}</p>
+              <DayPicker
+                days={tripData.days}
+                selectedId={selectedDayId}
+                onSelect={setSelectedDayId}
+              />
+              <p className="day-theme">{selectedDay.theme}</p>
+              <Timeline
+                day={selectedDay}
+                onEdit={openEditActivity}
+                onDelete={handleActivityDelete}
+              />
+            </>
+          )}
+          {activeTab === 'expenses' && (
+            <Expenses
+              expenses={expenses}
+              money={money}
+              onEdit={openEditExpense}
+              onDelete={handleExpenseDelete}
+              onReset={resyncMoney}
+            />
+          )}
+          {activeTab === 'memory' && (
+            <Memory
+              photos={photos}
+              onAdd={addPhoto}
+              onUpdate={updatePhoto}
+              onDelete={deletePhoto}
+            />
+          )}
+          {activeTab === 'notes' && (
+            <Notes
+              notes={notes}
+              onAdd={addNote}
+              onUpdate={updateNote}
+              onDelete={deleteNote}
+            />
+          )}
+        </main>
+
+        {showFab && (
+          <Fab
+            onAdd={
+              activeTab === 'expenses' ? openCreateExpense : openCreateActivity
+            }
+          />
+        )}
+
+        <ActivityForm
+          open={activityFormOpen}
+          mode={editingActivity ? 'edit' : 'create'}
+          initial={editingActivity}
+          onClose={() => {
+            setActivityFormOpen(false)
+            setEditingActivity(null)
+          }}
+          onSubmit={handleActivitySubmit}
+        />
+
+        <ExpenseForm
+          open={expenseFormOpen}
+          mode={editingExpense ? 'edit' : 'create'}
+          initial={editingExpense}
+          onClose={() => {
+            setExpenseFormOpen(false)
+            setEditingExpense(null)
+          }}
+          onSubmit={handleExpenseSubmit}
+        />
+
+        <TripMetaForm
+          open={metaFormOpen}
+          trip={tripData}
+          onClose={() => setMetaFormOpen(false)}
+          onSubmit={handleMetaSubmit}
+        />
+      </div>
+    </div>
+  )
+}
+
+export default App
