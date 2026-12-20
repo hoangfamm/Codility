@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Pencil, Plus, Trash2, X } from 'lucide-react'
 import type { NoteItem } from '../types'
 
@@ -97,57 +98,59 @@ export function Notes({ notes, onAdd, onUpdate, onDelete }: NotesProps) {
         </ul>
       )}
 
-      {formOpen && (
-        <div className="modal-backdrop" role="presentation" onClick={closeForm}>
-          <div
-            className="modal-sheet"
-            role="dialog"
-            aria-modal="true"
-            aria-label={editing ? 'Sửa ghi chú' : 'Thêm ghi chú'}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="modal-head">
-              <h2>{editing ? 'Sửa ghi chú' : 'Thêm ghi chú'}</h2>
-              <button
-                type="button"
-                className="icon-btn dark"
-                onClick={closeForm}
-                aria-label="Đóng"
-              >
-                <X size={18} />
-              </button>
-            </div>
-            <form className="modal-form" onSubmit={handleSubmit}>
-              <label>
-                Tiêu đề
-                <input
-                  required
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Ví dụ: Nhắc check-in"
-                />
-              </label>
-              <label>
-                Nội dung
-                <textarea
-                  rows={4}
-                  value={body}
-                  onChange={(e) => setBody(e.target.value)}
-                  placeholder="Chi tiết ghi chú…"
-                />
-              </label>
-              <div className="modal-actions">
-                <button type="button" className="btn-ghost" onClick={closeForm}>
-                  Hủy
-                </button>
-                <button type="submit" className="btn-primary">
-                  {editing ? 'Lưu' : 'Thêm'}
+      {formOpen &&
+        createPortal(
+          <div className="modal-backdrop" role="presentation" onClick={closeForm}>
+            <div
+              className="modal-sheet"
+              role="dialog"
+              aria-modal="true"
+              aria-label={editing ? 'Sửa ghi chú' : 'Thêm ghi chú'}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="modal-head">
+                <h2>{editing ? 'Sửa ghi chú' : 'Thêm ghi chú'}</h2>
+                <button
+                  type="button"
+                  className="icon-btn dark"
+                  onClick={closeForm}
+                  aria-label="Đóng"
+                >
+                  <X size={18} />
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+              <form className="modal-form" onSubmit={handleSubmit}>
+                <label>
+                  Tiêu đề
+                  <input
+                    required
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="Ví dụ: Nhắc check-in"
+                  />
+                </label>
+                <label>
+                  Nội dung
+                  <textarea
+                    rows={4}
+                    value={body}
+                    onChange={(e) => setBody(e.target.value)}
+                    placeholder="Chi tiết ghi chú…"
+                  />
+                </label>
+                <div className="modal-actions">
+                  <button type="button" className="btn-ghost" onClick={closeForm}>
+                    Hủy
+                  </button>
+                  <button type="submit" className="btn-primary">
+                    {editing ? 'Lưu' : 'Thêm'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>,
+          document.body,
+        )}
     </section>
   )
 }

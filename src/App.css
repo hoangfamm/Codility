@@ -1,22 +1,21 @@
 .app-shell {
-  min-height: 100vh;
+  min-height: 100dvh;
+  height: 100dvh;
   display: grid;
-  place-items: center;
-  padding: 24px 16px 40px;
+  place-items: stretch;
+  padding: 0;
 }
 
 .phone-frame {
   position: relative;
-  width: min(100%, 430px);
-  height: min(920px, calc(100vh - 48px));
+  width: 100%;
+  height: 100dvh;
   background: var(--bg-panel);
-  border-radius: 28px;
+  border-radius: 0;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    0 30px 80px rgba(0, 0, 0, 0.45);
+  box-shadow: none;
 }
 
 /* —— Hero —— */
@@ -24,13 +23,17 @@
   position: relative;
   flex: 0 0 auto;
   color: #fff;
-  padding: 28px 16px 18px;
-  min-height: 220px;
+  padding:
+    calc(18px + env(safe-area-inset-top, 0px))
+    16px
+    16px;
+  min-height: 196px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 14px;
+  gap: 12px;
   isolation: isolate;
+  overflow: hidden;
 }
 
 .hero-bg {
@@ -91,13 +94,14 @@
 
 .hero-title {
   font-family: var(--font-display);
-  font-size: clamp(1.55rem, 5.5vw, 1.85rem);
+  font-size: clamp(1.35rem, 5.2vw, 1.85rem);
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.15;
   text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
   animation: fade-up 0.55s ease both;
   flex: 1;
+  min-width: 0;
 }
 
 .hero-travelers {
@@ -117,9 +121,11 @@
 }
 
 .hero-meta {
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   color: rgba(255, 255, 255, 0.88);
   font-weight: 500;
+  line-height: 1.35;
+  min-width: 0;
 }
 
 .share-btn {
@@ -182,9 +188,11 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 16px 16px 110px;
+  overflow-x: hidden;
+  padding: 16px 16px calc(96px + env(safe-area-inset-bottom, 0px));
   background:
     linear-gradient(180deg, #efe8df 0%, var(--bg-panel) 28%);
+  -webkit-overflow-scrolling: touch;
 }
 
 .trip-blurb {
@@ -351,6 +359,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  min-width: 0;
   background: var(--bg-card);
   border-radius: var(--radius-card);
   padding: 14px 14px 12px;
@@ -519,7 +528,7 @@
 
 /* —— Panels —— */
 .panel {
-  animation: fade-up 0.4s ease both;
+  /* no transform animation: it would trap position:fixed modals */
 }
 
 .panel-kicker {
@@ -672,23 +681,28 @@
 
 .expense-row {
   display: grid;
-  grid-template-columns: 40px 1fr auto;
-  gap: 12px;
-  align-items: center;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 10px 12px;
+  align-items: start;
   background: #fff;
   border-radius: 16px;
   padding: 12px 14px;
   box-shadow: var(--shadow-card);
 }
 
-.expense-row.editable {
-  align-items: start;
+.expense-row.editable .expense-side {
+  grid-column: 2;
+}
+
+.expense-info {
+  min-width: 0;
 }
 
 .expense-side {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
 }
 
@@ -740,12 +754,17 @@
 .expense-label {
   font-size: 0.9rem;
   font-weight: 700;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 
 .expense-detail {
   font-size: 0.72rem;
   color: var(--ink-faint);
   margin-top: 2px;
+  overflow-wrap: anywhere;
 }
 
 .expense-amount {
@@ -888,8 +907,8 @@
 /* —— FAB —— */
 .fab-stack {
   position: absolute;
-  right: 18px;
-  bottom: 22px;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: max(18px, env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -916,7 +935,7 @@
 
 /* —— Modal form —— */
 .modal-backdrop {
-  position: absolute;
+  position: fixed;
   inset: 0;
   background: rgba(20, 14, 10, 0.45);
   z-index: 40;
@@ -927,11 +946,11 @@
 
 .modal-sheet {
   width: 100%;
-  max-height: 92%;
+  max-height: min(92dvh, 92%);
   overflow: auto;
   background: #faf7f2;
   border-radius: 22px 22px 0 0;
-  padding: 16px 16px 28px;
+  padding: 16px 16px calc(20px + env(safe-area-inset-bottom, 0px));
   box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.2);
 }
 
@@ -1046,19 +1065,96 @@
   color: var(--ink-soft);
 }
 
-@media (max-width: 480px) {
+@media (min-width: 768px) {
   .app-shell {
-    padding: 0;
-    place-items: stretch;
-    min-height: 100vh;
-    min-height: 100dvh;
+    padding: 20px;
+    place-items: center;
   }
 
   .phone-frame {
-    width: 100%;
-    height: 100vh;
-    height: 100dvh;
-    border-radius: 0;
-    box-shadow: none;
+    width: min(100%, 980px);
+    height: calc(100dvh - 40px);
+    border-radius: 24px;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.06),
+      0 30px 80px rgba(0, 0, 0, 0.45);
+  }
+
+  .hero {
+    min-height: 260px;
+    padding: 32px 28px 20px;
+  }
+
+  .hero-title {
+    font-size: clamp(1.8rem, 2.6vw, 2.35rem);
+  }
+
+  .main-panel {
+    padding: 22px 28px 96px;
+  }
+
+  .timeline-item {
+    grid-template-columns: 76px 1fr;
+    gap: 16px;
+  }
+
+  .activity-card {
+    padding: 16px 18px 14px;
+  }
+
+  .notes-list,
+  .memory-grid.photos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .expense-row {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .expense-row.editable .expense-side {
+    grid-column: auto;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .modal-backdrop {
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .modal-sheet {
+    padding-bottom: 20px;
+  }
+
+  .modal-sheet {
+    width: min(560px, 100%);
+    max-height: min(86%, 760px);
+    border-radius: 22px;
+  }
+}
+
+@media (min-width: 1100px) {
+  .phone-frame {
+    width: min(100%, 1120px);
+  }
+}
+
+@media (max-width: 380px) {
+  .timeline-item {
+    grid-template-columns: 56px 1fr;
+    gap: 8px;
+  }
+
+  .card-action {
+    width: 30px;
+    height: 30px;
+  }
+
+  .hero-title {
+    font-size: 1.28rem;
   }
 }
