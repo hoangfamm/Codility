@@ -131,7 +131,7 @@
 }
 
 .icon-btn.light:hover {
-  background: #e4e2f0;
+  background: #e8edf3;
 }
 
 .hero-title-row {
@@ -258,7 +258,7 @@
   padding-bottom: 2px;
   scrollbar-width: none;
   margin-bottom: 12px;
-  border-bottom: 1px solid #eceaf4;
+  border-bottom: 1px solid #e8edf3;
 }
 
 .day-picker::-webkit-scrollbar {
@@ -366,7 +366,7 @@
   height: 8px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 3px rgba(109, 106, 246, 0.18);
+  box-shadow: 0 0 0 3px rgba(27, 54, 93, 0.16);
 }
 
 .rail-line {
@@ -390,6 +390,7 @@
   gap: 10px;
   min-width: 0;
   background: var(--bg-card);
+  border: 1px solid #eef1f5;
   border-radius: var(--radius-card);
   padding: 14px 14px 12px;
   box-shadow: var(--shadow-card);
@@ -398,7 +399,7 @@
 
 .activity-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 16px 36px rgba(80, 78, 130, 0.12);
+  box-shadow: 0 16px 36px rgba(18, 32, 51, 0.12);
 }
 
 .activity-top {
@@ -425,7 +426,7 @@
 }
 
 .card-action:hover {
-  background: #e4e2f0;
+  background: #e8edf3;
   color: var(--ink);
 }
 
@@ -458,7 +459,7 @@
 }
 
 .activity-icon[data-type='hotel'] {
-  background: #6d6af6;
+  background: #1b365d;
 }
 
 .activity-icon[data-type='activity'] {
@@ -660,6 +661,7 @@
 
 .expense-summary > div {
   background: #fff;
+  border: 1px solid #eef1f5;
   border-radius: 18px;
   padding: 14px;
   box-shadow: var(--shadow-card);
@@ -690,6 +692,7 @@
   gap: 10px 12px;
   align-items: start;
   background: #fff;
+  border: 1px solid #eef1f5;
   border-radius: 18px;
   padding: 12px 14px;
   box-shadow: var(--shadow-card);
@@ -717,8 +720,8 @@
 }
 
 .expense-icon[data-cat='hotel'] {
-  background: #ecebff;
-  color: #5552e0;
+  background: #e8eef6;
+  color: #1b365d;
 }
 
 .expense-icon[data-cat='food'] {
@@ -784,6 +787,7 @@
   gap: 10px;
   margin-bottom: 16px;
   background: #fff;
+  border: 1px solid #eef1f5;
   border-radius: 18px;
   padding: 14px;
   box-shadow: var(--shadow-card);
@@ -791,11 +795,11 @@
 
 .memory-caption-input {
   width: 100%;
-  border: 1px solid #e4e2f0;
+  border: 1px solid #e4e8ee;
   border-radius: 14px;
   padding: 10px 12px;
   font: inherit;
-  background: #f8f7fc;
+  background: #f7f8fa;
 }
 
 .upload-btn {
@@ -813,6 +817,7 @@
 
 .photo-card {
   background: #fff;
+  border: 1px solid #eef1f5;
   border-radius: 18px;
   overflow: hidden;
   box-shadow: var(--shadow-card);
@@ -822,7 +827,7 @@
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
-  background: #e6e4f0;
+  background: #eef1f5;
 }
 
 .photo-meta {
@@ -847,7 +852,7 @@
 
 .photo-edit input {
   flex: 1;
-  border: 1px solid #e4e2f0;
+  border: 1px solid #e4e8ee;
   border-radius: 12px;
   padding: 8px 10px;
   font: inherit;
@@ -885,6 +890,7 @@
 
 .note-card {
   background: #fff;
+  border: 1px solid #eef1f5;
   border-radius: 18px;
   padding: 14px 16px;
   box-shadow: var(--shadow-card);
@@ -928,7 +934,7 @@
   color: #fff;
   display: grid;
   place-items: center;
-  box-shadow: 0 12px 28px rgba(109, 106, 246, 0.38);
+  box-shadow: 0 12px 28px rgba(27, 54, 93, 0.32);
   transition: transform 0.2s ease, background 0.2s ease;
 }
 
@@ -948,7 +954,7 @@
   padding: 8px 6px;
   border-radius: 22px;
   background: #fff;
-  box-shadow: 0 10px 30px rgba(80, 78, 130, 0.14);
+  box-shadow: 0 10px 30px rgba(18, 32, 51, 0.12);
   z-index: 25;
 }
 
@@ -983,10 +989,10 @@
   width: 100%;
   max-height: min(92dvh, 92%);
   overflow: auto;
-  background: #fbfbfe;
+  background: #ffffff;
   border-radius: 24px 24px 0 0;
   padding: 16px 16px calc(20px + env(safe-area-inset-bottom, 0px));
-  box-shadow: 0 -12px 40px rgba(80, 78, 130, 0.16);
+  box-shadow: 0 -12px 40px rgba(18, 32, 51, 0.12);
 }
 
 .modal-head {
@@ -1027,7 +1033,7 @@
 .modal-form textarea,
 .flight-fields input,
 .flight-fields textarea {
-  border: 1px solid #e4e2f0;
+  border: 1px solid #e4e8ee;
   border-radius: 14px;
   padding: 10px 12px;
   font: inherit;
@@ -1055,7 +1061,7 @@
 }
 
 .flight-fields {
-  border: 1px dashed #d8d6ea;
+  border: 1px dashed #d5dbe3;
   border-radius: 16px;
   padding: 12px;
   display: flex;
@@ -1110,9 +1116,8 @@
     width: min(100%, 980px);
     height: calc(100dvh - 40px);
     border-radius: 32px;
-    box-shadow:
-      0 0 0 1px rgba(255, 255, 255, 0.7),
-      0 24px 60px rgba(80, 78, 130, 0.16);
+    border: 1px solid #e4e8ee;
+    box-shadow: 0 18px 48px rgba(18, 32, 51, 0.08);
   }
 
   .hero {
