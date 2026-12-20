@@ -22,36 +22,36 @@ export function Header({
       <div className="trip-topbar">
         <div className="trip-topbar-copy">
           <p className="trip-kicker">Chuyến đi nhóm</p>
-          <div className="hero-title-row">
-            <h1 className="hero-title">{trip.title}</h1>
-            <button
-              type="button"
-              className="icon-btn light"
-              aria-label="Chỉnh tên tour và số người"
-              title="Chỉnh tour"
-              onClick={onEditMeta}
-            >
-              <Pencil size={15} />
-            </button>
-          </div>
+          <h1 className="hero-title">{trip.title}</h1>
         </div>
-        <button
-          type="button"
-          className="icon-btn light"
-          aria-label="Chia sẻ"
-          onClick={() => {
-            if (navigator.share) {
-              void navigator.share({
-                title: trip.title,
-                url: window.location.href,
-              })
-            } else {
-              void navigator.clipboard.writeText(window.location.href)
-            }
-          }}
-        >
-          <Share size={16} />
-        </button>
+        <div className="trip-actions">
+          <button
+            type="button"
+            className="icon-btn light"
+            aria-label="Chỉnh tên tour và số người"
+            title="Chỉnh tour"
+            onClick={onEditMeta}
+          >
+            <Pencil size={15} />
+          </button>
+          <button
+            type="button"
+            className="icon-btn light"
+            aria-label="Chia sẻ"
+            onClick={() => {
+              if (navigator.share) {
+                void navigator.share({
+                  title: trip.title,
+                  url: window.location.href,
+                })
+              } else {
+                void navigator.clipboard.writeText(window.location.href)
+              }
+            }}
+          >
+            <Share size={16} />
+          </button>
+        </div>
       </div>
 
       <div className="hero-photo">

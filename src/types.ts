@@ -43,6 +43,12 @@ export interface TripDay {
   activities: Activity[]
 }
 
+export interface RouteStop {
+  id: string
+  label: string
+  hint: string
+}
+
 export interface Trip {
   id: string
   title: string
@@ -55,6 +61,9 @@ export interface Trip {
   heroImage: string
   heroCredit: string
   days: TripDay[]
+  route: RouteStop[]
+  flightSummary: string
+  staySummary: string
 }
 
 export interface MemoryPhoto {
@@ -102,6 +111,12 @@ export interface TripMetaDraft {
   subtitle: string
   travelers: number
   travelerNames: string[]
+}
+
+export interface TripRouteDraft {
+  route: RouteStop[]
+  flightSummary: string
+  staySummary: string
 }
 
 export type ActivityDraft = Omit<Activity, 'id'> & { id?: string }

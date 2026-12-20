@@ -9,6 +9,14 @@ export const trip: Trip = {
   durationLabel: '4 ngày',
   travelers: 2,
   travelerNames: ['Phạm Việt Hoàng', 'Nguyễn Thị Hiền Thảo'],
+  route: [
+    { id: 'stop-sgn-out', label: 'SGN', hint: 'Bay đi' },
+    { id: 'stop-han', label: 'Hà Nội', hint: '1–2/1' },
+    { id: 'stop-emerald', label: 'Emerald', hint: '3/1' },
+    { id: 'stop-sgn-back', label: 'SGN', hint: 'Bay về' },
+  ],
+  flightSummary: 'VJ1138 · VJ171',
+  staySummary: 'Aroma 1–2/1 · Emerald 3/1',
   heroImage:
     'https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1400&q=80',
   heroCredit: 'Tràng An, Ninh Bình',

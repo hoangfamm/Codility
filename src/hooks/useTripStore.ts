@@ -17,6 +17,7 @@ import type {
   NoteItem,
   Trip,
   TripMetaDraft,
+  TripRouteDraft,
 } from '../types'
 
 /** Keys ổn định — không bump khi deploy để giữ data người dùng */
@@ -72,6 +73,9 @@ function loadTrip(): Trip {
       parsed.travelers = 2
       parsed.travelerNames = seedTrip.travelerNames
     }
+    if (!parsed.route?.length) parsed.route = structuredClone(seedTrip.route)
+    if (!parsed.flightSummary) parsed.flightSummary = seedTrip.flightSummary
+    if (!parsed.staySummary) parsed.staySummary = seedTrip.staySummary
     return parsed
   }
   return structuredClone(seedTrip)
@@ -394,6 +398,16 @@ export function useTripStore() {
     }))
   }, [])
 
+  const updateTripRoute = useCallback((draft: TripRouteDraft) => {
+    setTripData((prev) => ({
+      ...prev,
+      route: draft.route,
+      flightSummary: draft.flightSummary,
+      staySummary: draft.staySummary,
+      subtitle: draft.route.map((s) => s.label).join(' → '),
+    }))
+  }, [])
+
   return {
     tripData,
     activityCount,
@@ -415,5 +429,6 @@ export function useTripStore() {
     deleteNote,
     resyncMoney,
     updateTripMeta,
+    updateTripRoute,
   }
 }

@@ -6,8 +6,8 @@ import { ExpenseForm } from './components/ExpenseForm'
 import { Expenses } from './components/Expenses'
 import { Fab } from './components/Fab'
 import { Header } from './components/Header'
-import { Memory } from './components/Memory'
 import { Notes } from './components/Notes'
+import { RouteForm } from './components/RouteForm'
 import { Timeline } from './components/Timeline'
 import { TripMetaForm } from './components/TripMetaForm'
 import { TripOverview } from './components/TripOverview'
@@ -18,6 +18,7 @@ import type {
   ExpenseDraft,
   ExpenseItem,
   TripMetaDraft,
+  TripRouteDraft,
 } from './types'
 import './App.css'
 
@@ -25,7 +26,6 @@ function App() {
   const {
     tripData,
     activityCount,
-    photos,
     expenses,
     notes,
     money,
@@ -35,14 +35,12 @@ function App() {
     addExpense,
     updateExpense,
     deleteExpense,
-    addPhoto,
-    updatePhoto,
-    deletePhoto,
     addNote,
     updateNote,
     deleteNote,
     resyncMoney,
     updateTripMeta,
+    updateTripRoute,
   } = useTripStore()
 
   const [activeTab, setActiveTab] = useState('itinerary')
@@ -54,6 +52,7 @@ function App() {
   const [expenseFormOpen, setExpenseFormOpen] = useState(false)
   const [editingExpense, setEditingExpense] = useState<ExpenseItem | null>(null)
   const [metaFormOpen, setMetaFormOpen] = useState(false)
+  const [routeFormOpen, setRouteFormOpen] = useState(false)
   const mainRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -120,6 +119,11 @@ function App() {
     setMetaFormOpen(false)
   }
 
+  const handleRouteSubmit = (draft: TripRouteDraft) => {
+    updateTripRoute(draft)
+    setRouteFormOpen(false)
+  }
+
   const showFab = activeTab === 'itinerary' || activeTab === 'expenses'
 
   return (
@@ -140,6 +144,7 @@ function App() {
                 trip={tripData}
                 paid={money.paid}
                 total={money.total}
+                onEdit={() => setRouteFormOpen(true)}
               />
               <DayPicker
                 days={tripData.days}
@@ -161,14 +166,6 @@ function App() {
               onEdit={openEditExpense}
               onDelete={handleExpenseDelete}
               onReset={resyncMoney}
-            />
-          )}
-          {activeTab === 'memory' && (
-            <Memory
-              photos={photos}
-              onAdd={addPhoto}
-              onUpdate={updatePhoto}
-              onDelete={deletePhoto}
             />
           )}
           {activeTab === 'notes' && (
@@ -216,6 +213,13 @@ function App() {
           trip={tripData}
           onClose={() => setMetaFormOpen(false)}
           onSubmit={handleMetaSubmit}
+        />
+
+        <RouteForm
+          open={routeFormOpen}
+          trip={tripData}
+          onClose={() => setRouteFormOpen(false)}
+          onSubmit={handleRouteSubmit}
         />
 
         <BottomNav activeTab={activeTab} onTabChange={setActiveTab} />
