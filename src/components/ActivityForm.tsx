@@ -1,0 +1,272 @@
+import { useEffect, useState } from 'react'
+import { X } from 'lucide-react'
+import {
+  ACTIVITY_TYPE_LABELS,
+  TRANSPORT_LABELS,
+} from '../data/trip'
+import type {
+  Activity,
+  ActivityDraft,
+  ActivityType,
+  TransportMode,
+} from '../types'
+
+interface ActivityFormProps {
+  open: boolean
+  mode: 'create' | 'edit'
+  initial?: Activity | null
+  onClose: () => void
+  onSubmit: (draft: ActivityDraft) => void
+}
+
+const emptyDraft = (): ActivityDraft => ({
+  startTime: '09:00',
+  endTime: '10:00',
+  type: 'sight',
+  title: '',
+  address: '',
+  note: '',
+  cost: 0,
+  distanceFromPrevious: '',
+  transportMode: 'none',
+  airline: '',
+  flightNumber: '',
+  bookingCode: '',
+  cabinClass: '',
+  passengers: [],
+})
+
+export function ActivityForm({
+  open,
+  mode,
+  initial,
+  onClose,
+  onSubmit,
+}: ActivityFormProps) {
+  const [draft, setDraft] = useState<ActivityDraft>(emptyDraft)
+  const [passengerText, setPassengerText] = useState('')
+
+  useEffect(() => {
+    if (!open) return
+    if (initial) {
+      setDraft({ ...initial })
+      setPassengerText((initial.passengers ?? []).join('\n'))
+    } else {
+      setDraft(emptyDraft())
+      setPassengerText('')
+    }
+  }, [open, initial])
+
+  if (!open) return null
+
+  const set = <K extends keyof ActivityDraft>(key: K, value: ActivityDraft[K]) => {
+    setDraft((prev) => ({ ...prev, [key]: value }))
+  }
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!draft.title.trim()) return
+    const passengers = passengerText
+      .split('\n')
+      .map((s) => s.trim())
+      .filter(Boolean)
+    onSubmit({
+      ...draft,
+      title: draft.title.trim(),
+      address: draft.address.trim(),
+      note: draft.note?.trim() || undefined,
+      cost: Number(draft.cost) || 0,
+      distanceFromPrevious: draft.distanceFromPrevious?.trim() || undefined,
+      airline: draft.airline?.trim() || undefined,
+      flightNumber: draft.flightNumber?.trim() || undefined,
+      bookingCode: draft.bookingCode?.trim() || undefined,
+      cabinClass: draft.cabinClass?.trim() || undefined,
+      passengers: passengers.length ? passengers : undefined,
+    })
+  }
+
+  const showFlight = draft.transportMode === 'flight' || draft.type === 'transport'
+
+  return (
+    <div className="modal-backdrop" role="presentation" onClick={onClose}>
+      <div
+        className="modal-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-label={mode === 'create' ? 'Thêm địa điểm' : 'Sửa địa điểm'}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="modal-head">
+          <h2>{mode === 'create' ? 'Thêm địa điểm' : 'Sửa địa điểm'}</h2>
+          <button type="button" className="icon-btn dark" onClick={onClose} aria-label="Đóng">
+            <X size={18} />
+          </button>
+        </div>
+
+        <form className="modal-form" onSubmit={handleSubmit}>
+          <label>
+            Tiêu đề
+            <input
+              required
+              value={draft.title}
+              onChange={(e) => set('title', e.target.value)}
+              placeholder="Ví dụ: Chùa Bái Đính"
+            />
+          </label>
+
+          <label>
+            Địa chỉ / tuyến
+            <input
+              value={draft.address}
+              onChange={(e) => set('address', e.target.value)}
+              placeholder="Địa chỉ hoặc điểm đi → đến"
+            />
+          </label>
+
+          <div className="form-row">
+            <label>
+              Bắt đầu
+              <input
+                type="time"
+                value={draft.startTime}
+                onChange={(e) => set('startTime', e.target.value)}
+                required
+              />
+            </label>
+            <label>
+              Kết thúc
+              <input
+                type="time"
+                value={draft.endTime}
+                onChange={(e) => set('endTime', e.target.value)}
+                required
+              />
+            </label>
+          </div>
+
+          <div className="form-row">
+            <label>
+              Loại
+              <select
+                value={draft.type}
+                onChange={(e) => set('type', e.target.value as ActivityType)}
+              >
+                {Object.entries(ACTIVITY_TYPE_LABELS).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Phương tiện
+              <select
+                value={draft.transportMode ?? 'none'}
+                onChange={(e) =>
+                  set('transportMode', e.target.value as TransportMode)
+                }
+              >
+                {Object.entries(TRANSPORT_LABELS).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <div className="form-row">
+            <label>
+              Chi phí (VND)
+              <input
+                type="number"
+                min={0}
+                step={1000}
+                value={draft.cost ?? 0}
+                onChange={(e) => set('cost', Number(e.target.value))}
+              />
+            </label>
+            <label>
+              Khoảng cách
+              <input
+                value={draft.distanceFromPrevious ?? ''}
+                onChange={(e) => set('distanceFromPrevious', e.target.value)}
+                placeholder="vd: 12 km"
+              />
+            </label>
+          </div>
+
+          <label>
+            Ghi chú
+            <textarea
+              rows={2}
+              value={draft.note ?? ''}
+              onChange={(e) => set('note', e.target.value)}
+              placeholder="Mẹo, nhắc nhở…"
+            />
+          </label>
+
+          {showFlight && (
+            <fieldset className="flight-fields">
+              <legend>Thông tin chuyến bay</legend>
+              <div className="form-row">
+                <label>
+                  Hãng
+                  <input
+                    value={draft.airline ?? ''}
+                    onChange={(e) => set('airline', e.target.value)}
+                    placeholder="VietJet Air"
+                  />
+                </label>
+                <label>
+                  Số hiệu
+                  <input
+                    value={draft.flightNumber ?? ''}
+                    onChange={(e) => set('flightNumber', e.target.value)}
+                    placeholder="VJ1138"
+                  />
+                </label>
+              </div>
+              <div className="form-row">
+                <label>
+                  Mã đặt chỗ
+                  <input
+                    value={draft.bookingCode ?? ''}
+                    onChange={(e) => set('bookingCode', e.target.value)}
+                    placeholder="8SAZR3"
+                  />
+                </label>
+                <label>
+                  Hạng vé
+                  <input
+                    value={draft.cabinClass ?? ''}
+                    onChange={(e) => set('cabinClass', e.target.value)}
+                    placeholder="Deluxe / Eco"
+                  />
+                </label>
+              </div>
+              <label>
+                Hành khách (mỗi người 1 dòng)
+                <textarea
+                  rows={3}
+                  value={passengerText}
+                  onChange={(e) => setPassengerText(e.target.value)}
+                  placeholder={'PHAM/VIET HOANG MR\nNGUYEN/THI HIEN THAO MRS'}
+                />
+              </label>
+            </fieldset>
+          )}
+
+          <div className="modal-actions">
+            <button type="button" className="btn-ghost" onClick={onClose}>
+              Hủy
+            </button>
+            <button type="submit" className="btn-primary">
+              {mode === 'create' ? 'Thêm' : 'Lưu'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}
