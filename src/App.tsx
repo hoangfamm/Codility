@@ -10,6 +10,7 @@ import { Memory } from './components/Memory'
 import { Notes } from './components/Notes'
 import { Timeline } from './components/Timeline'
 import { TripMetaForm } from './components/TripMetaForm'
+import { TripOverview } from './components/TripOverview'
 import { useTripStore } from './hooks/useTripStore'
 import type {
   Activity,
@@ -120,7 +121,6 @@ function App() {
   }
 
   const showFab = activeTab === 'itinerary' || activeTab === 'expenses'
-  const blurb = `${tripData.travelers} người · ${tripData.subtitle}`
 
   return (
     <div className="app-shell">
@@ -136,7 +136,11 @@ function App() {
         <main className="main-panel" ref={mainRef}>
           {activeTab === 'itinerary' && (
             <>
-              <p className="trip-blurb">{blurb}</p>
+              <TripOverview
+                trip={tripData}
+                paid={money.paid}
+                total={money.total}
+              />
               <DayPicker
                 days={tripData.days}
                 selectedId={selectedDayId}
