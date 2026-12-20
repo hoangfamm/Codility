@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ActivityForm } from './components/ActivityForm'
+import { BottomNav } from './components/BottomNav'
 import { DayPicker } from './components/DayPicker'
 import { ExpenseForm } from './components/ExpenseForm'
 import { Expenses } from './components/Expenses'
@@ -52,6 +53,11 @@ function App() {
   const [expenseFormOpen, setExpenseFormOpen] = useState(false)
   const [editingExpense, setEditingExpense] = useState<ExpenseItem | null>(null)
   const [metaFormOpen, setMetaFormOpen] = useState(false)
+  const mainRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0 })
+  }, [activeTab, selectedDayId])
 
   const selectedDay =
     tripData.days.find((d) => d.id === selectedDayId) ?? tripData.days[0]
@@ -127,7 +133,7 @@ function App() {
           onEditMeta={() => setMetaFormOpen(true)}
         />
 
-        <main className="main-panel">
+        <main className="main-panel" ref={mainRef}>
           {activeTab === 'itinerary' && (
             <>
               <p className="trip-blurb">{blurb}</p>
@@ -207,6 +213,8 @@ function App() {
           onClose={() => setMetaFormOpen(false)}
           onSubmit={handleMetaSubmit}
         />
+
+        <BottomNav activeTab={activeTab} onTabChange={setActiveTab} />
       </div>
     </div>
   )
