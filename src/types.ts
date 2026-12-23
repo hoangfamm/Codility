@@ -22,6 +22,8 @@ export interface Activity {
   type: ActivityType
   title: string
   address: string
+  /** Id quán / điểm đi chơi trong catalog, nếu chọn từ dropdown */
+  placeId?: string
   note?: string
   /** Số tiền hiển thị — luôn đồng bộ với tổng các expense liên kết */
   cost?: number

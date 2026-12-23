@@ -248,6 +248,7 @@ export function useTripStore() {
                   {
                     ...linked[0],
                     title: draft.title || linked[0].title,
+                    detail: draft.address || linked[0].detail,
                     amount,
                   },
                 ]
