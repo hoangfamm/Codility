@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
 import {
+  catalogForType,
+  findPlace,
+  matchPlace,
+} from '../data/places'
+import {
   ACTIVITY_TYPE_LABELS,
   TRANSPORT_LABELS,
 } from '../data/trip'
@@ -25,6 +30,7 @@ const emptyDraft = (): ActivityDraft => ({
   type: 'sight',
   title: '',
   address: '',
+  placeId: undefined,
   note: '',
   cost: 0,
   distanceFromPrevious: '',
@@ -49,7 +55,13 @@ export function ActivityForm({
   useEffect(() => {
     if (!open) return
     if (initial) {
-      setDraft({ ...initial })
+      const matched =
+        findPlace(initial.placeId) ??
+        matchPlace(initial.type, initial.title, initial.address)
+      setDraft({
+        ...initial,
+        placeId: matched?.id,
+      })
       setPassengerText((initial.passengers ?? []).join('\n'))
     } else {
       setDraft(emptyDraft())
@@ -74,6 +86,7 @@ export function ActivityForm({
       ...draft,
       title: draft.title.trim(),
       address: draft.address.trim(),
+      placeId: draft.placeId || undefined,
       note: draft.note?.trim() || undefined,
       cost: Number(draft.cost) || 0,
       distanceFromPrevious: draft.distanceFromPrevious?.trim() || undefined,
@@ -86,6 +99,43 @@ export function ActivityForm({
   }
 
   const showFlight = draft.transportMode === 'flight' || draft.type === 'transport'
+  const catalog = catalogForType(draft.type)
+  const selectedPlace = findPlace(draft.placeId)
+
+  const changeType = (type: ActivityType) => {
+    setDraft((prev) => {
+      const nextCatalog = catalogForType(type)
+      const stillValid =
+        prev.placeId && nextCatalog?.some((place) => place.id === prev.placeId)
+      const previousPlace = findPlace(prev.placeId)
+      const titleWasCatalog = previousPlace?.name === prev.title
+      return {
+        ...prev,
+        type,
+        placeId: stillValid ? prev.placeId : undefined,
+        title: stillValid || !titleWasCatalog ? prev.title : '',
+        address:
+          stillValid || previousPlace?.address !== prev.address
+            ? prev.address
+            : '',
+      }
+    })
+  }
+
+  const changePlace = (placeId: string) => {
+    if (!placeId) {
+      setDraft((prev) => ({ ...prev, placeId: undefined }))
+      return
+    }
+    const place = findPlace(placeId)
+    if (!place) return
+    setDraft((prev) => ({
+      ...prev,
+      placeId: place.id,
+      title: place.name,
+      address: place.address,
+    }))
+  }
 
   return (
     <div className="modal-backdrop" role="presentation" onClick={onClose}>
@@ -104,6 +154,59 @@ export function ActivityForm({
         </div>
 
         <form className="modal-form" onSubmit={handleSubmit}>
+          <div className="form-row">
+            <label>
+              Loại
+              <select
+                value={draft.type}
+                onChange={(e) => changeType(e.target.value as ActivityType)}
+              >
+                {Object.entries(ACTIVITY_TYPE_LABELS).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Phương tiện
+              <select
+                value={draft.transportMode ?? 'none'}
+                onChange={(e) =>
+                  set('transportMode', e.target.value as TransportMode)
+                }
+              >
+                {Object.entries(TRANSPORT_LABELS).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          {catalog && (
+            <label className="place-picker">
+              {draft.type === 'food' ? 'Chọn quán ăn' : 'Chọn điểm đi chơi'}
+              <select
+                value={draft.placeId ?? ''}
+                onChange={(e) => changePlace(e.target.value)}
+              >
+                <option value="">Tự nhập</option>
+                {catalog.map((place) => (
+                  <option key={place.id} value={place.id}>
+                    {place.name}
+                  </option>
+                ))}
+              </select>
+              <span className="place-picker-hint">
+                {selectedPlace && !selectedPlace.address
+                  ? 'Quán này chưa có địa chỉ chắc chắn — nhập bên dưới nếu bạn biết.'
+                  : 'Muốn đổi quán hoặc điểm: mở lại mục này và chọn lại từ danh sách.'}
+              </span>
+            </label>
+          )}
+
           <label>
             Tiêu đề
             <input
@@ -141,37 +244,6 @@ export function ActivityForm({
                 onChange={(e) => set('endTime', e.target.value)}
                 required
               />
-            </label>
-          </div>
-
-          <div className="form-row">
-            <label>
-              Loại
-              <select
-                value={draft.type}
-                onChange={(e) => set('type', e.target.value as ActivityType)}
-              >
-                {Object.entries(ACTIVITY_TYPE_LABELS).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Phương tiện
-              <select
-                value={draft.transportMode ?? 'none'}
-                onChange={(e) =>
-                  set('transportMode', e.target.value as TransportMode)
-                }
-              >
-                {Object.entries(TRANSPORT_LABELS).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
             </label>
           </div>
 

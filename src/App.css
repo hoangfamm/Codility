@@ -1257,6 +1257,17 @@
   box-sizing: border-box;
 }
 
+.place-picker select {
+  width: 100%;
+}
+
+.place-picker-hint {
+  font-size: 0.74rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ink-faint);
+}
+
 .flight-fields {
   border: 1px dashed #d5dbe3;
   border-radius: 16px;
