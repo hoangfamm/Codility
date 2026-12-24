@@ -69,8 +69,13 @@ export function looksLikeSeed(bundle: TripBundle) {
   return fingerprint(bundle) === fingerprint(seed)
 }
 
+function apiUrl(path: string) {
+  const base = import.meta.env.VITE_API_BASE?.replace(/\/$/, '') ?? ''
+  return `${base}${path}`
+}
+
 export async function fetchRemoteState(): Promise<RemoteState | null> {
-  const response = await fetch('/api/state', { cache: 'no-store' })
+  const response = await fetch(apiUrl('/api/state'), { cache: 'no-store' })
   if (response.status === 404) return null
   if (!response.ok) throw new Error('Không đọc được dữ liệu chung')
   return (await response.json()) as RemoteState
@@ -81,7 +86,7 @@ export async function pushRemoteState(
   updatedAt: number,
   bundle: TripBundle,
 ): Promise<{ conflict: boolean; state: RemoteState }> {
-  const response = await fetch('/api/state', {
+  const response = await fetch(apiUrl('/api/state'), {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ baseRevision, updatedAt, ...bundle }),
