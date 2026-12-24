@@ -17,6 +17,7 @@ export const trip: Trip = {
   ],
   flightSummary: 'VJ1138 · VJ171',
   staySummary: 'Aroma 1–2/1 · Emerald 3/1',
+  moneySchema: 2,
   heroImage:
     'https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1400&q=80',
   heroCredit: 'Tràng An, Ninh Bình',
@@ -456,7 +457,7 @@ export const trip: Trip = {
           title: 'Bún Chả Chan',
           address: '114 Mai Hắc Đế, phường Hai Bà Trưng, Hà Nội',
           placeId: 'food-bun-cha-chan',
-          cost: 400_000,
+          cost: 200_000,
           transportMode: 'none',
         },
       ],

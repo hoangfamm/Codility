@@ -3,9 +3,13 @@ import type {
   ExpenseAppliesTo,
   ExpenseCategory,
   ExpenseItem,
+  PayStatus,
   Trip,
 } from '../types'
-import { trip as seedTrip } from './trip'
+import { formatVnd, trip as seedTrip } from './trip'
+
+export const MONEY_SCHEMA = 2
+export const BUN_CHA_AMOUNT = 200_000
 
 export const EXPENSE_CATEGORY_LABELS: Record<string, string> = {
   flight: 'Máy bay',
@@ -19,6 +23,56 @@ export const EXPENSE_CATEGORY_LABELS: Record<string, string> = {
 export const APPLIES_TO_LABELS: Record<ExpenseAppliesTo, string> = {
   one: '1 người',
   group: 'Cả đoàn',
+}
+
+export const PAY_STATUS_LABELS: Record<PayStatus, string> = {
+  estimate: 'Dự tính',
+  unpaid: 'Chưa trả',
+  paid: 'Đã trả',
+}
+
+export function statusOf(item: {
+  status?: PayStatus
+  paid?: boolean
+  title?: string
+  category?: string
+}): PayStatus {
+  if (item.status === 'estimate' || item.status === 'unpaid' || item.status === 'paid') {
+    return item.status
+  }
+  if (item.paid) return 'paid'
+  if (item.category === 'transport' && /GrabCar/i.test(item.title ?? '')) {
+    return 'estimate'
+  }
+  return 'unpaid'
+}
+
+export function withPayStatus<
+  T extends { status?: PayStatus; paid?: boolean; title?: string; category?: string },
+>(item: T): T & { status: PayStatus; paid: boolean } {
+  const status = statusOf(item)
+  return { ...item, status, paid: status === 'paid' }
+}
+
+export function defaultStatusForActivity(activity: {
+  transportMode?: string
+  type?: string
+  title?: string
+}): PayStatus {
+  if (activity.transportMode === 'flight' || activity.type === 'hotel') return 'paid'
+  if (activity.type === 'transport' && /GrabCar/i.test(activity.title ?? '')) {
+    return 'estimate'
+  }
+  return 'unpaid'
+}
+
+export function combinedPayStatus(linked: ExpenseItem[]): PayStatus | undefined {
+  if (linked.length === 0) return undefined
+  const statuses = linked.map((item) => statusOf(item))
+  if (statuses.every((status) => status === statuses[0])) return statuses[0]
+  if (statuses.includes('unpaid')) return 'unpaid'
+  if (statuses.includes('estimate')) return 'estimate'
+  return 'paid'
 }
 
 export function categoryFromActivity(activity: Activity): ExpenseCategory {
@@ -41,8 +95,12 @@ export function appliesToFromActivity(activity: Activity): ExpenseAppliesTo {
   return 'group'
 }
 
-function isPaidDefault(activity: Activity): boolean {
-  return activity.transportMode === 'flight' || activity.type === 'hotel'
+function isBunChaActivity(activity: Activity): boolean {
+  if (/^GrabCar\b/i.test(activity.title)) return false
+  return (
+    activity.placeId === 'food-bun-cha-chan' ||
+    activity.title.trim() === 'Bún Chả Chan'
+  )
 }
 
 /**
@@ -55,28 +113,34 @@ export function buildExpensesFromTrip(tripData: Trip): ExpenseItem[] {
   for (const day of tripData.days) {
     for (const activity of day.activities) {
       if (activity.id === 'd4-4') {
-        items.push({
-          id: 'exp-flight-back-hoang',
-          title: 'VietJet VJ171 · Hoàng',
-          detail: 'Mã YEFJYE · Eco · PHAM/VIET HOANG MR',
-          amount: 635_581,
-          category: 'flight',
-          paid: true,
-          appliesTo: 'one',
-          activityId: activity.id,
-          dayId: day.id,
-        })
-        items.push({
-          id: 'exp-flight-back-thao',
-          title: 'VietJet VJ171 · Thảo',
-          detail: 'Mã PRYESU · VJ Deluxe · NGUYEN/THI HIEN THAO MRS',
-          amount: 1_240_381,
-          category: 'flight',
-          paid: true,
-          appliesTo: 'one',
-          activityId: activity.id,
-          dayId: day.id,
-        })
+        items.push(
+          withPayStatus({
+            id: 'exp-flight-back-hoang',
+            title: 'VietJet VJ171 · Hoàng',
+            detail: 'Mã YEFJYE · Eco · PHAM/VIET HOANG MR',
+            amount: 635_581,
+            category: 'flight',
+            paid: true,
+            status: 'paid',
+            appliesTo: 'one',
+            activityId: activity.id,
+            dayId: day.id,
+          }),
+        )
+        items.push(
+          withPayStatus({
+            id: 'exp-flight-back-thao',
+            title: 'VietJet VJ171 · Thảo',
+            detail: 'Mã PRYESU · VJ Deluxe · NGUYEN/THI HIEN THAO MRS',
+            amount: 1_240_381,
+            category: 'flight',
+            paid: true,
+            status: 'paid',
+            appliesTo: 'one',
+            activityId: activity.id,
+            dayId: day.id,
+          }),
+        )
         continue
       }
 
@@ -91,61 +155,147 @@ export function buildExpensesFromTrip(tripData: Trip): ExpenseItem[] {
         activity.address || null,
       ].filter(Boolean)
 
-      items.push({
-        id: `exp-${activity.id}`,
-        title: activity.title,
-        detail: detailParts.join(' · '),
-        amount,
-        category,
-        paid: isPaidDefault(activity),
-        appliesTo: appliesToFromActivity(activity),
-        activityId: activity.id,
-        dayId: day.id,
-      })
+      const status = defaultStatusForActivity(activity)
+      items.push(
+        withPayStatus({
+          id: `exp-${activity.id}`,
+          title: activity.title,
+          detail: detailParts.join(' · '),
+          amount,
+          category,
+          paid: status === 'paid',
+          status,
+          appliesTo: appliesToFromActivity(activity),
+          activityId: activity.id,
+          dayId: day.id,
+        }),
+      )
     }
   }
 
   return items
 }
 
-/** Soft-migrate expense cũ thiếu appliesTo — không đụng amount */
-export function normalizeExpenses(expenses: ExpenseItem[]): ExpenseItem[] {
-  return expenses.map((e) => ({
-    ...e,
-    appliesTo:
-      e.appliesTo ??
-      (e.category === 'flight' && /Hoàng|Thảo|1 người/i.test(e.title + e.detail)
+function appliesToOf(expense: ExpenseItem): ExpenseAppliesTo {
+  return (
+    expense.appliesTo ??
+    (expense.category === 'flight' && /Hoàng|Thảo|1 người/i.test(expense.title + expense.detail)
+      ? 'one'
+      : expense.category === 'flight' && /VJ171/.test(expense.title)
         ? 'one'
-        : e.category === 'flight' && /VJ171/.test(e.title)
-          ? 'one'
-          : 'group'),
-  }))
+        : 'group')
+  )
 }
 
-/** Đồng bộ cost trên activity = tổng expense liên kết */
-export function syncActivityCostsFromExpenses(
-  tripData: Trip,
-  expenses: ExpenseItem[],
-): Trip {
+/** Soft-migrate expense cũ: appliesTo + trạng thái Dự tính / Chưa trả / Đã trả */
+export function normalizeExpenses(expenses: ExpenseItem[]): ExpenseItem[] {
+  return expenses.map((expense) =>
+    withPayStatus({
+      ...expense,
+      appliesTo: appliesToOf(expense),
+    }),
+  )
+}
+
+/** Đồng bộ cost + trạng thái trên activity từ các expense liên kết */
+export function syncTripFromExpenses(tripData: Trip, expenses: ExpenseItem[]): Trip {
   const totals = new Map<string, number>()
+  const linked = new Map<string, ExpenseItem[]>()
   for (const exp of expenses) {
     if (!exp.activityId) continue
-    totals.set(
-      exp.activityId,
-      (totals.get(exp.activityId) ?? 0) + (exp.amount || 0),
-    )
+    totals.set(exp.activityId, (totals.get(exp.activityId) ?? 0) + (exp.amount || 0))
+    const list = linked.get(exp.activityId) ?? []
+    list.push(exp)
+    linked.set(exp.activityId, list)
   }
 
   return {
     ...tripData,
     days: tripData.days.map((day) => ({
       ...day,
-      activities: day.activities.map((activity) => ({
-        ...activity,
-        cost: totals.get(activity.id) ?? 0,
-      })),
+      activities: day.activities.map((activity) => {
+        const group = linked.get(activity.id) ?? []
+        return {
+          ...activity,
+          cost: totals.get(activity.id) ?? 0,
+          payStatus: combinedPayStatus(group),
+        }
+      }),
     })),
   }
+}
+
+/** @deprecated dùng syncTripFromExpenses — giữ tên cũ cho chỗ gọi tiền */
+export function syncActivityCostsFromExpenses(
+  tripData: Trip,
+  expenses: ExpenseItem[],
+): Trip {
+  return syncTripFromExpenses(tripData, expenses)
+}
+
+function findBunCha(
+  tripData: Trip,
+): { dayId: string; dayLabel: string; activity: Activity } | null {
+  for (const day of tripData.days) {
+    const activity = day.activities.find(isBunChaActivity)
+    if (activity) return { dayId: day.id, dayLabel: day.label, activity }
+  }
+  return null
+}
+
+/**
+ * Migrate một lần: gắn trạng thái, GrabCar → Dự tính,
+ * Bún Chả Chan → 200.000đ chưa trả. Lần sau giữ chỉnh sửa của người dùng.
+ */
+export function migrateMoney(
+  tripData: Trip,
+  expenses: ExpenseItem[],
+): { trip: Trip; expenses: ExpenseItem[]; changed: boolean } {
+  let nextExpenses = normalizeExpenses(expenses)
+  let nextTrip = tripData
+
+  if ((tripData.moneySchema ?? 0) < MONEY_SCHEMA) {
+    const found = findBunCha(tripData)
+    if (found) {
+      const linked = nextExpenses.filter((item) => item.activityId === found.activity.id)
+      if (linked.length === 0) {
+        nextExpenses = [
+          ...nextExpenses,
+          withPayStatus({
+            id: `exp-${found.activity.id}`,
+            title: found.activity.title,
+            detail: [found.dayLabel, found.activity.address].filter(Boolean).join(' · '),
+            amount: BUN_CHA_AMOUNT,
+            category: 'food',
+            paid: false,
+            status: 'unpaid',
+            appliesTo: 'group',
+            activityId: found.activity.id,
+            dayId: found.dayId,
+          }),
+        ]
+      } else if (linked.length === 1) {
+        nextExpenses = nextExpenses.map((item) =>
+          item.id === linked[0].id
+            ? withPayStatus({
+                ...item,
+                amount: BUN_CHA_AMOUNT,
+                status: item.paid || item.status === 'paid' ? 'paid' : 'unpaid',
+                paid: item.paid || item.status === 'paid',
+              })
+            : item,
+        )
+      }
+    }
+    nextTrip = { ...nextTrip, moneySchema: MONEY_SCHEMA }
+  }
+
+  const synced = syncTripFromExpenses(nextTrip, nextExpenses)
+  const changed =
+    JSON.stringify({ trip: tripData, expenses }) !==
+    JSON.stringify({ trip: synced, expenses: nextExpenses })
+
+  return { trip: synced, expenses: nextExpenses, changed }
 }
 
 export const seedExpenses: ExpenseItem[] = buildExpensesFromTrip(seedTrip)
@@ -158,47 +308,93 @@ export function auditMoneyLink(
   itineraryTotal: number
   linkedExpenseTotal: number
   paidTotal: number
+  unpaidTotal: number
+  estimateTotal: number
   onePersonTotal: number
   groupTotal: number
   issues: string[]
 } {
   const issues: string[] = []
-  const itineraryTotal = tripData.days.reduce(
-    (sum, d) => sum + d.activities.reduce((s, a) => s + (a.cost ?? 0), 0),
+  const activities = tripData.days.flatMap((day) =>
+    day.activities.map((activity) => ({ day, activity })),
+  )
+  const activityById = new Map(activities.map(({ activity }) => [activity.id, activity]))
+
+  const itineraryTotal = activities.reduce(
+    (sum, { activity }) => sum + (activity.cost ?? 0),
     0,
   )
-  const linked = expenses.filter((e) => e.activityId)
-  const linkedExpenseTotal = linked.reduce((s, e) => s + e.amount, 0)
-  const paidTotal = expenses.filter((e) => e.paid).reduce((s, e) => s + e.amount, 0)
+  const linked = expenses.filter((expense) => expense.activityId)
+  const linkedExpenseTotal = linked.reduce((sum, expense) => sum + expense.amount, 0)
+  const paidTotal = expenses
+    .filter((expense) => statusOf(expense) === 'paid')
+    .reduce((sum, expense) => sum + expense.amount, 0)
+  const unpaidTotal = expenses
+    .filter((expense) => statusOf(expense) === 'unpaid')
+    .reduce((sum, expense) => sum + expense.amount, 0)
+  const estimateTotal = expenses
+    .filter((expense) => statusOf(expense) === 'estimate')
+    .reduce((sum, expense) => sum + expense.amount, 0)
   const onePersonTotal = expenses
-    .filter((e) => e.appliesTo === 'one')
-    .reduce((s, e) => s + e.amount, 0)
+    .filter((expense) => expense.appliesTo === 'one')
+    .reduce((sum, expense) => sum + expense.amount, 0)
   const groupTotal = expenses
-    .filter((e) => e.appliesTo !== 'one')
-    .reduce((s, e) => s + e.amount, 0)
+    .filter((expense) => expense.appliesTo !== 'one')
+    .reduce((sum, expense) => sum + expense.amount, 0)
 
   if (itineraryTotal !== linkedExpenseTotal) {
     issues.push(
-      `Lệch lịch↔chi phí: lịch ${itineraryTotal} vs gắn ${linkedExpenseTotal}`,
+      `Lệch tổng lịch ↔ chi phí gắn lịch: ${formatVnd(itineraryTotal)} vs ${formatVnd(linkedExpenseTotal)}`,
     )
   }
 
-  for (const e of expenses) {
-    if (e.amount < 0) issues.push(`Âm tiền: ${e.title}`)
-    if (!e.appliesTo) issues.push(`Thiếu appliesTo: ${e.title}`)
+  for (const expense of expenses) {
+    if (expense.amount < 0) issues.push(`Âm tiền: ${expense.title}`)
+    if (!expense.appliesTo) issues.push(`Thiếu áp dụng cho: ${expense.title}`)
+    const status = statusOf(expense)
+    if (expense.paid !== (status === 'paid')) {
+      issues.push(`Cờ đã trả lệch trạng thái: ${expense.title}`)
+    }
+    if (!expense.activityId) {
+      issues.push(`Chưa gắn lịch trình: ${expense.title}`)
+      continue
+    }
+    if (!activityById.has(expense.activityId)) {
+      issues.push(`Gắn điểm đã xóa: ${expense.title}`)
+    }
   }
 
-  // Vé về phải đủ 2 người
+  for (const { activity } of activities) {
+    const group = expenses.filter((expense) => expense.activityId === activity.id)
+    const sum = group.reduce((total, expense) => total + expense.amount, 0)
+    if ((activity.cost ?? 0) !== sum) {
+      issues.push(
+        `${activity.title}: lịch ${formatVnd(activity.cost ?? 0)}, chi phí gắn ${formatVnd(sum)}`,
+      )
+    }
+    if (group.length === 0) continue
+    const statuses = new Set(group.map((expense) => statusOf(expense)))
+    if (statuses.size > 1) {
+      issues.push(`${activity.title}: các khoản gắn đang khác trạng thái`)
+    }
+    const expected = combinedPayStatus(group)
+    if (activity.payStatus && expected && activity.payStatus !== expected) {
+      issues.push(
+        `${activity.title}: lịch ${PAY_STATUS_LABELS[activity.payStatus]}, chi phí ${PAY_STATUS_LABELS[expected]}`,
+      )
+    }
+  }
+
   const returnFlights = expenses.filter(
-    (e) => e.activityId === 'd4-4' && e.category === 'flight',
+    (expense) => expense.activityId === 'd4-4' && expense.category === 'flight',
   )
-  if (returnFlights.length !== 2) {
+  if (activityById.has('d4-4') && returnFlights.length !== 2) {
     issues.push(`Vé về kỳ vọng 2 dòng (1 người/vé), đang có ${returnFlights.length}`)
   }
 
-  const goFlight = expenses.find((e) => e.activityId === 'd1-2')
+  const goFlight = expenses.find((expense) => expense.activityId === 'd1-2')
   if (goFlight && goFlight.amount !== 2_480_762) {
-    issues.push(`Vé đi VJ1138 kỳ vọng 2.480.762đ, đang ${goFlight.amount}`)
+    issues.push(`Vé đi VJ1138 kỳ vọng ${formatVnd(2_480_762)}, đang ${formatVnd(goFlight.amount)}`)
   }
 
   return {
@@ -206,6 +402,8 @@ export function auditMoneyLink(
     itineraryTotal,
     linkedExpenseTotal,
     paidTotal,
+    unpaidTotal,
+    estimateTotal,
     onePersonTotal,
     groupTotal,
     issues,

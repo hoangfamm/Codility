@@ -1,5 +1,6 @@
 import { MapPin, Pencil, Receipt, Trash2, Users, Ticket } from 'lucide-react'
 import type { Activity, TripDay } from '../types'
+import { PAY_STATUS_LABELS } from '../data/expenses'
 import { formatVnd } from '../data/trip'
 import { activityIcons, transportIcons } from './icons'
 
@@ -164,9 +165,16 @@ function ActivityRow({
 
           {activity.note && <p className="activity-note">{activity.note}</p>}
           {typeof activity.cost === 'number' && activity.cost > 0 && (
-            <div className="cost-pill">
-              <Receipt size={12} strokeWidth={2.4} />
-              <span>{formatVnd(activity.cost)}</span>
+            <div className="cost-row">
+              <div className="cost-pill">
+                <Receipt size={12} strokeWidth={2.4} />
+                <span>{formatVnd(activity.cost)}</span>
+              </div>
+              {activity.payStatus && (
+                <span className={`pay-pill pay-${activity.payStatus}`}>
+                  {PAY_STATUS_LABELS[activity.payStatus]}
+                </span>
+              )}
             </div>
           )}
         </div>

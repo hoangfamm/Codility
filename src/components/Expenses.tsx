@@ -10,7 +10,12 @@ import {
   Link2,
   type LucideIcon,
 } from 'lucide-react'
-import { APPLIES_TO_LABELS, EXPENSE_CATEGORY_LABELS } from '../data/expenses'
+import {
+  APPLIES_TO_LABELS,
+  EXPENSE_CATEGORY_LABELS,
+  PAY_STATUS_LABELS,
+  statusOf,
+} from '../data/expenses'
 import { formatVnd } from '../data/trip'
 import type { ExpenseCategory, ExpenseItem } from '../types'
 
@@ -18,12 +23,14 @@ interface MoneySummary {
   total: number
   paid: number
   unpaid: number
+  estimate: number
   perPerson: number
   perPersonPaid: number
   travelers: number
   inSync: boolean
   itineraryTotal: number
   linkedTotal: number
+  issues: string[]
 }
 
 interface ExpensesProps {
@@ -56,18 +63,22 @@ export function Expenses({
         Đoàn {money.travelers} người · mỗi khoản ghi rõ 1 người / cả đoàn
       </p>
 
-      <div className="expense-summary three">
+      <div className="expense-summary four">
         <div>
-          <p className="panel-kicker">Tổng</p>
+          <p className="panel-kicker">Tổng kế hoạch</p>
           <p className="expense-total">{formatVnd(money.total)}</p>
         </div>
-        <div className="expense-locked">
-          <p className="panel-kicker">Tiền đã thanh toán</p>
-          <p className="expense-locked-value">{formatVnd(money.paid)}</p>
+        <div>
+          <p className="panel-kicker">Dự tính</p>
+          <p className="expense-total sm">{formatVnd(money.estimate)}</p>
         </div>
         <div>
-          <p className="panel-kicker">Còn lại</p>
+          <p className="panel-kicker">Còn phải trả</p>
           <p className="expense-total sm">{formatVnd(money.unpaid)}</p>
+        </div>
+        <div className="expense-locked">
+          <p className="panel-kicker">Đã trả</p>
+          <p className="expense-locked-value">{formatVnd(money.paid)}</p>
         </div>
       </div>
 
@@ -77,18 +88,26 @@ export function Expenses({
             Lịch trình ↔ Chi phí khớp · {formatVnd(money.itineraryTotal)}
           </span>
         ) : (
-          <span>
-            Lệch số liệu: lịch {formatVnd(money.itineraryTotal)} / gắn lịch{' '}
-            {formatVnd(money.linkedTotal)}
-            {onReset && (
-              <>
-                {' · '}
-                <button type="button" className="text-btn" onClick={onReset}>
-                  Đồng bộ số tiền
-                </button>
-              </>
+          <div>
+            <span>
+              Lịch và chi phí chưa khớp
+              {onReset && (
+                <>
+                  {' · '}
+                  <button type="button" className="text-btn" onClick={onReset}>
+                    Đồng bộ lịch ↔ chi phí
+                  </button>
+                </>
+              )}
+            </span>
+            {money.issues.length > 0 && (
+              <ul className="sync-issues">
+                {money.issues.map((issue) => (
+                  <li key={issue}>{issue}</li>
+                ))}
+              </ul>
             )}
-          </span>
+          </div>
         )}
       </div>
 
@@ -98,6 +117,7 @@ export function Expenses({
         <ul className="expense-list">
           {expenses.map((item) => {
             const Icon = categoryIcons[item.category]
+            const status = statusOf(item)
             return (
               <li key={item.id} className="expense-row editable">
                 <div className="expense-icon" data-cat={item.category}>
@@ -117,10 +137,10 @@ export function Expenses({
                     {' · '}
                     {APPLIES_TO_LABELS[item.appliesTo ?? 'group']}
                     {item.detail ? ` · ${item.detail}` : ''}
-                    {item.paid
-                      ? ' · đã thanh toán'
-                      : ' · chưa thanh toán'}
                   </p>
+                  <span className={`pay-pill pay-${status}`}>
+                    {PAY_STATUS_LABELS[status]}
+                  </span>
                 </div>
                 <div className="expense-side">
                   <p className="expense-amount">{formatVnd(item.amount)}</p>

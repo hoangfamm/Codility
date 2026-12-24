@@ -146,6 +146,7 @@ function App() {
                 trip={tripData}
                 paid={money.paid}
                 total={money.total}
+                unpaid={money.unpaid}
                 onEdit={() => setRouteFormOpen(true)}
               />
               <DayPicker
@@ -192,6 +193,12 @@ function App() {
           open={activityFormOpen}
           mode={editingActivity ? 'edit' : 'create'}
           initial={editingActivity}
+          linkedExpenseCount={
+            editingActivity
+              ? expenses.filter((item) => item.activityId === editingActivity.id)
+                  .length
+              : 0
+          }
           onClose={() => {
             setActivityFormOpen(false)
             setEditingActivity(null)

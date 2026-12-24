@@ -1,11 +1,17 @@
 import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
-import { APPLIES_TO_LABELS, EXPENSE_CATEGORY_LABELS } from '../data/expenses'
+import {
+  APPLIES_TO_LABELS,
+  EXPENSE_CATEGORY_LABELS,
+  PAY_STATUS_LABELS,
+  statusOf,
+} from '../data/expenses'
 import type {
   ExpenseAppliesTo,
   ExpenseCategory,
   ExpenseDraft,
   ExpenseItem,
+  PayStatus,
 } from '../types'
 
 interface ExpenseFormProps {
@@ -22,6 +28,7 @@ const emptyDraft = (): ExpenseDraft => ({
   amount: 0,
   category: 'other',
   paid: false,
+  status: 'unpaid',
   appliesTo: 'group',
 })
 
@@ -36,7 +43,11 @@ export function ExpenseForm({
 
   useEffect(() => {
     if (!open) return
-    setDraft(initial ? { ...initial } : emptyDraft())
+    setDraft(
+      initial
+        ? { ...initial, status: statusOf(initial), paid: statusOf(initial) === 'paid' }
+        : emptyDraft(),
+    )
   }, [open, initial])
 
   if (!open) return null
@@ -49,6 +60,8 @@ export function ExpenseForm({
       title: draft.title.trim(),
       detail: draft.detail.trim(),
       amount: Number(draft.amount) || 0,
+      status: draft.status ?? 'unpaid',
+      paid: (draft.status ?? 'unpaid') === 'paid',
       activityId: draft.activityId ?? initial?.activityId,
       dayId: draft.dayId ?? initial?.dayId,
     })
@@ -155,16 +168,26 @@ export function ExpenseForm({
             (khách sạn, xe, ăn…).
           </p>
 
-          <label className="check-row">
-            <input
-              type="checkbox"
-              checked={draft.paid}
-              onChange={(e) =>
-                setDraft((d) => ({ ...d, paid: e.target.checked }))
-              }
-            />
-            <span>Tiền đã thanh toán</span>
+          <label>
+            Trạng thái
+            <select
+              value={draft.status ?? 'unpaid'}
+              onChange={(e) => {
+                const status = e.target.value as PayStatus
+                setDraft((d) => ({ ...d, status, paid: status === 'paid' }))
+              }}
+            >
+              {Object.entries(PAY_STATUS_LABELS).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
           </label>
+          <p className="form-hint">
+            Dự tính là số chưa chốt. Chưa trả là đã chốt nhưng chưa thanh toán.
+            Đã trả là tiền đã chi.
+          </p>
 
           {initial?.activityId && (
             <p className="form-hint">

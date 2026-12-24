@@ -6,10 +6,11 @@ interface TripOverviewProps {
   trip: Trip
   paid: number
   total: number
+  unpaid: number
   onEdit: () => void
 }
 
-export function TripOverview({ trip, paid, total, onEdit }: TripOverviewProps) {
+export function TripOverview({ trip, paid, total, unpaid, onEdit }: TripOverviewProps) {
   const route = trip.route?.length ? trip.route : []
   const headline = route.map((s) => s.label).join(' → ') || trip.subtitle
 
@@ -67,10 +68,11 @@ export function TripOverview({ trip, paid, total, onEdit }: TripOverviewProps) {
         <article>
           <Wallet size={16} />
           <div>
-            <p>Đã thanh toán</p>
-            <strong>
-              {formatVnd(paid)} / {formatVnd(total)}
-            </strong>
+            <p>Còn phải trả</p>
+            <strong>{formatVnd(unpaid)}</strong>
+            <em>
+              Đã trả {formatVnd(paid)} / {formatVnd(total)}
+            </em>
           </div>
         </article>
       </div>
