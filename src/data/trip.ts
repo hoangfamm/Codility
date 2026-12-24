@@ -455,6 +455,7 @@ export const ACTIVITY_TYPE_LABELS: Record<string, string> = {
 
 export const TRANSPORT_LABELS: Record<string, string> = {
   car: 'Ô tô',
+  motorbike: 'Xe máy',
   walk: 'Đi bộ',
   boat: 'Thuyền',
   bike: 'Xe đạp',

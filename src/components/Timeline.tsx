@@ -91,7 +91,9 @@ function ActivityRow({
         {!isLast && <span className="rail-line" />}
       </div>
 
-      <article className="activity-card">
+      <article
+        className={`activity-card${activity.type === 'transport' ? ' is-transport' : ''}`}
+      >
         <div className="activity-top">
           <div className="activity-icon" data-type={activity.type}>
             <TypeIcon size={18} strokeWidth={2} />

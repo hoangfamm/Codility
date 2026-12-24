@@ -1,5 +1,6 @@
 export type TransportMode =
   | 'car'
+  | 'motorbike'
   | 'walk'
   | 'boat'
   | 'bike'
