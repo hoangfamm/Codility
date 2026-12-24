@@ -8,9 +8,13 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "server": "node server/index.mjs"
+    "server": "node server/index.mjs",
+    "build:ios": "tsc -b && VITE_API_BASE=https://ninh-binh-trip.fly.dev vite build && cap sync ios"
   },
   "dependencies": {
+    "@capacitor/cli": "^8.7.2",
+    "@capacitor/core": "^8.7.2",
+    "@capacitor/ios": "^8.7.2",
     "lucide-react": "^1.91.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

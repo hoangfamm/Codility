@@ -27,11 +27,18 @@ const MIME = {
 
 let writeQueue = Promise.resolve()
 
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET,PUT,OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+}
+
 function send(res, status, body, headers = {}) {
   const payload = typeof body === 'string' ? body : JSON.stringify(body)
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
+    ...CORS_HEADERS,
     ...headers,
   })
   res.end(payload)
@@ -176,6 +183,11 @@ function serveStatic(req, res) {
 const server = createServer(async (req, res) => {
   try {
     if (req.url?.startsWith('/api/')) {
+      if (req.method === 'OPTIONS') {
+        res.writeHead(204, CORS_HEADERS)
+        res.end()
+        return
+      }
       await handleApi(req, res)
       return
     }
