@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   appliesToFromActivity,
   buildExpensesFromTrip,
@@ -7,6 +7,16 @@ import {
   syncActivityCostsFromExpenses,
 } from '../data/expenses'
 import { seedNotes } from '../data/notes'
+import {
+  fetchRemoteState,
+  looksLikeSeed,
+  pushRemoteState,
+  readSyncMeta,
+  writeSyncMeta,
+  type RemoteState,
+  type SyncStatus,
+  type TripBundle,
+} from '../data/sync'
 import { trip as seedTrip } from '../data/trip'
 import type {
   Activity,
@@ -114,6 +124,162 @@ export function useTripStore() {
     loadExpenses(loadTrip()),
   )
   const [notes, setNotes] = useState<NoteItem[]>(() => loadNotes())
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>('loading')
+
+  const bundleRef = useRef<TripBundle>({
+    trip: tripData,
+    expenses,
+    notes,
+    photos,
+  })
+  const revisionRef = useRef(readSyncMeta().revision)
+  const updatedAtRef = useRef(readSyncMeta().updatedAt)
+  const hydratedRef = useRef(false)
+  const applyingRemoteRef = useRef(false)
+  const saveTimerRef = useRef<number | null>(null)
+  const saveChainRef = useRef(Promise.resolve())
+
+  useEffect(() => {
+    bundleRef.current = { trip: tripData, expenses, notes, photos }
+  }, [tripData, expenses, notes, photos])
+
+  const applyRemote = useCallback((remote: RemoteState) => {
+    applyingRemoteRef.current = true
+    const syncedTrip = applyExpenseSumToTrip(remote.trip, remote.expenses)
+    setTripData(syncedTrip)
+    setExpenses(normalizeExpenses(remote.expenses))
+    setNotes(remote.notes)
+    setPhotos(remote.photos ?? [])
+    revisionRef.current = remote.revision
+    updatedAtRef.current = remote.updatedAt
+    writeSyncMeta({ revision: remote.revision, updatedAt: remote.updatedAt })
+  }, [])
+
+  const pushLocal = useCallback(async (updatedAt: number) => {
+    const result = await pushRemoteState(
+      revisionRef.current,
+      updatedAt,
+      bundleRef.current,
+    )
+    if (result.conflict && result.state.updatedAt >= updatedAt) {
+      applyRemote(result.state)
+      return
+    }
+    if (result.conflict) {
+      revisionRef.current = result.state.revision
+      const retry = await pushRemoteState(
+        revisionRef.current,
+        updatedAt,
+        bundleRef.current,
+      )
+      if (retry.conflict) {
+        applyRemote(retry.state)
+        return
+      }
+      revisionRef.current = retry.state.revision
+      updatedAtRef.current = retry.state.updatedAt
+      writeSyncMeta({
+        revision: retry.state.revision,
+        updatedAt: retry.state.updatedAt,
+      })
+      return
+    }
+    revisionRef.current = result.state.revision
+    updatedAtRef.current = result.state.updatedAt
+    writeSyncMeta({
+      revision: result.state.revision,
+      updatedAt: result.state.updatedAt,
+    })
+  }, [applyRemote])
+
+  useEffect(() => {
+    let cancelled = false
+
+    const boot = async () => {
+      try {
+        const remote = await fetchRemoteState()
+        if (cancelled) return
+        const local = bundleRef.current
+        const localMeta = readSyncMeta()
+        const localEdited = !looksLikeSeed(local)
+        const localUpdatedAt =
+          localMeta.updatedAt || (localEdited ? Date.now() : 0)
+
+        if (!remote) {
+          updatedAtRef.current = localUpdatedAt || Date.now()
+          await pushLocal(updatedAtRef.current)
+        } else if (localUpdatedAt > remote.updatedAt) {
+          revisionRef.current = remote.revision
+          updatedAtRef.current = localUpdatedAt
+          await pushLocal(localUpdatedAt)
+        } else {
+          applyRemote(remote)
+        }
+        if (!cancelled) {
+          hydratedRef.current = true
+          setSyncStatus('saved')
+        }
+      } catch {
+        if (!cancelled) {
+          hydratedRef.current = true
+          setSyncStatus('offline')
+        }
+      }
+    }
+
+    void boot()
+
+    const pull = async () => {
+      if (!hydratedRef.current || applyingRemoteRef.current) return
+      if (saveTimerRef.current) return
+      try {
+        const remote = await fetchRemoteState()
+        if (!remote || remote.revision === revisionRef.current) {
+          setSyncStatus((prev) => (prev === 'offline' ? 'saved' : prev))
+          return
+        }
+        if (remote.updatedAt >= updatedAtRef.current) applyRemote(remote)
+        setSyncStatus('saved')
+      } catch {
+        setSyncStatus('offline')
+      }
+    }
+
+    const timer = window.setInterval(() => {
+      void pull()
+    }, 4000)
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void pull()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('focus', onVisible)
+
+    return () => {
+      cancelled = true
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('focus', onVisible)
+    }
+  }, [applyRemote, pushLocal])
+
+  useEffect(() => {
+    if (!hydratedRef.current) return
+    if (applyingRemoteRef.current) {
+      applyingRemoteRef.current = false
+      return
+    }
+    setSyncStatus('saving')
+    if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current)
+    saveTimerRef.current = window.setTimeout(() => {
+      saveTimerRef.current = null
+      const updatedAt = Date.now()
+      updatedAtRef.current = updatedAt
+      saveChainRef.current = saveChainRef.current
+        .then(() => pushLocal(updatedAt))
+        .then(() => setSyncStatus('saved'))
+        .catch(() => setSyncStatus('offline'))
+    }, 350)
+  }, [tripData, expenses, notes, photos, pushLocal])
 
   useEffect(() => {
     localStorage.setItem(TRIP_KEY, JSON.stringify(tripData))
@@ -416,6 +582,7 @@ export function useTripStore() {
     expenses,
     notes,
     money,
+    syncStatus,
     addActivity,
     updateActivity,
     deleteActivity,

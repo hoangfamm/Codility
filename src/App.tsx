@@ -29,6 +29,7 @@ function App() {
     expenses,
     notes,
     money,
+    syncStatus,
     addActivity,
     updateActivity,
     deleteActivity,
@@ -133,6 +134,7 @@ function App() {
           trip={tripData}
           activityCount={activityCount}
           activeTab={activeTab}
+          syncStatus={syncStatus}
           onTabChange={setActiveTab}
           onEditMeta={() => setMetaFormOpen(true)}
         />
