@@ -594,6 +594,10 @@
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
+.activity-card.is-transport {
+  border: 2px solid #22a06b;
+}
+
 .activity-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 16px 36px rgba(18, 32, 51, 0.12);

@@ -4,6 +4,7 @@ import {
   Footprints,
   Ship,
   Bike,
+  Motorbike,
   Bus,
   UtensilsCrossed,
   Landmark,
@@ -18,6 +19,7 @@ import type { ActivityType, TransportMode } from '../types'
 export const transportIcons: Record<TransportMode, LucideIcon | null> = {
   flight: Plane,
   car: Car,
+  motorbike: Motorbike,
   walk: Footprints,
   boat: Ship,
   bike: Bike,
