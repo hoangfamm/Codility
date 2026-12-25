@@ -34,7 +34,23 @@ export function Header({
           <p className="trip-kicker">
             Chuyến đi nhóm · {SYNC_LABEL[syncStatus]}
           </p>
-          <h1 className="hero-title">{trip.title}</h1>
+          <div className="hero-title-row">
+            <span className="trip-logo" aria-hidden>
+              <svg viewBox="0 0 32 32" width="28" height="28">
+                <rect x="1.5" y="1.5" width="29" height="29" rx="10" fill="#1b365d" />
+                <path
+                  d="M8 21.5c3.2-6.4 5.2-9.2 8-9.2 2.4 0 3.4 2.2 5.2 2.2 1.6 0 2.6-1.4 3.8-3.5"
+                  fill="none"
+                  stroke="#f4f7fb"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                />
+                <circle cx="8" cy="21.5" r="1.7" fill="#7ddea8" />
+                <circle cx="25" cy="11" r="1.7" fill="#f0b27a" />
+              </svg>
+            </span>
+            <h1 className="hero-title">{trip.title}</h1>
+          </div>
         </div>
         <div className="trip-actions">
           <button

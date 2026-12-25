@@ -95,8 +95,11 @@ function ActivityRow({
         className={`activity-card${activity.type === 'transport' ? ' is-transport' : ''}`}
       >
         <div className="activity-top">
-          <div className="activity-icon" data-type={activity.type}>
-            <TypeIcon size={18} strokeWidth={2} />
+          <div className="activity-heading">
+            <div className="activity-icon" data-type={activity.type}>
+              <TypeIcon size={18} strokeWidth={2} />
+            </div>
+            <h3 className="activity-title">{activity.title}</h3>
           </div>
           <div className="card-actions">
             <button
@@ -127,7 +130,6 @@ function ActivityRow({
           </div>
         </div>
         <div className="activity-body">
-          <h3 className="activity-title">{activity.title}</h3>
           <p className="activity-address">{activity.address}</p>
 
           {isFlight && (
