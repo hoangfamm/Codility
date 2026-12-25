@@ -5,12 +5,20 @@ import type { Trip } from '../types'
 interface TripOverviewProps {
   trip: Trip
   paid: number
-  total: number
+  actual: number
+  estimate: number
   unpaid: number
   onEdit: () => void
 }
 
-export function TripOverview({ trip, paid, total, unpaid, onEdit }: TripOverviewProps) {
+export function TripOverview({
+  trip,
+  paid,
+  actual,
+  estimate,
+  unpaid,
+  onEdit,
+}: TripOverviewProps) {
   const route = trip.route?.length ? trip.route : []
   const headline = route.map((s) => s.label).join(' → ') || trip.subtitle
 
@@ -68,10 +76,12 @@ export function TripOverview({ trip, paid, total, unpaid, onEdit }: TripOverview
         <article>
           <Wallet size={16} />
           <div>
-            <p>Còn phải trả</p>
-            <strong>{formatVnd(unpaid)}</strong>
+            <p>Thực tế / dự tính</p>
+            <strong>
+              {formatVnd(actual)} / {formatVnd(estimate)}
+            </strong>
             <em>
-              Đã trả {formatVnd(paid)} / {formatVnd(total)}
+              Chưa trả {formatVnd(unpaid)} · đã trả {formatVnd(paid)}
             </em>
           </div>
         </article>

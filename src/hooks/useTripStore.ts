@@ -4,11 +4,11 @@ import {
   auditMoneyLink,
   buildExpensesFromTrip,
   categoryFromActivity,
-  defaultStatusForActivity,
+  estimateOf,
+  isPaid,
   migrateMoney,
-  statusOf,
+  normalizeExpenses,
   syncTripFromExpenses,
-  withPayStatus,
 } from '../data/expenses'
 import { seedNotes } from '../data/notes'
 import {
@@ -29,7 +29,6 @@ import type {
   ExpenseItem,
   MemoryPhoto,
   NoteItem,
-  PayStatus,
   Trip,
   TripMetaDraft,
   TripRouteDraft,
@@ -121,11 +120,8 @@ function applyExpenseSumToTrip(tripData: Trip, expenses: ExpenseItem[]): Trip {
   return syncTripFromExpenses(tripData, expenses)
 }
 
-function draftStatus(draft: { payStatus?: PayStatus; status?: PayStatus; paid?: boolean; transportMode?: string; type?: string; title?: string; category?: string }): PayStatus {
-  if (draft.payStatus) return draft.payStatus
-  if (draft.status) return draft.status
-  if (draft.paid) return 'paid'
-  return defaultStatusForActivity(draft)
+function draftPaid(draft: { paid?: boolean }): boolean {
+  return draft.paid === true
 }
 
 export function useTripStore() {
@@ -314,27 +310,27 @@ export function useTripStore() {
 
   const money = useMemo(() => {
     const audit = auditMoneyLink(tripData, expenses)
-    const total = expenses.reduce((s, e) => s + e.amount, 0)
+    const actual = expenses.reduce((s, e) => s + (e.amount || 0), 0)
+    const estimate = expenses.reduce((s, e) => s + estimateOf(e), 0)
     const paid = expenses
-      .filter((e) => statusOf(e) === 'paid')
-      .reduce((s, e) => s + e.amount, 0)
+      .filter((e) => isPaid(e))
+      .reduce((s, e) => s + (e.amount || 0), 0)
     const unpaid = expenses
-      .filter((e) => statusOf(e) === 'unpaid')
-      .reduce((s, e) => s + e.amount, 0)
-    const estimate = expenses
-      .filter((e) => statusOf(e) === 'estimate')
-      .reduce((s, e) => s + e.amount, 0)
+      .filter((e) => !isPaid(e))
+      .reduce((s, e) => s + (e.amount || 0), 0)
     const travelers = tripData.travelers || 2
     return {
-      total,
+      total: actual,
+      actual,
       paid,
       unpaid,
       estimate,
+      diff: actual - estimate,
       itineraryTotal: audit.itineraryTotal,
       linkedTotal: audit.linkedExpenseTotal,
       inSync: audit.ok,
       issues: audit.issues,
-      perPerson: Math.round(total / travelers),
+      perPerson: Math.round(actual / travelers),
       perPersonPaid: Math.round(paid / travelers),
       travelers,
     }
@@ -354,12 +350,14 @@ export function useTripStore() {
   const addActivity = useCallback((dayId: string, draft: ActivityDraft) => {
     const activityId = uid('act')
     const amount = Number(draft.cost) || 0
-    const status = draftStatus(draft)
+    const estimateAmount = Number(draft.estimateCost) || 0
+    const paid = draftPaid(draft)
     const activity: Activity = {
       ...draft,
       id: activityId,
       cost: amount,
-      payStatus: amount > 0 ? status : undefined,
+      estimateCost: estimateAmount,
+      paid: amount > 0 || estimateAmount > 0 ? paid : undefined,
     }
 
     setTripData((prev) => ({
@@ -376,19 +374,19 @@ export function useTripStore() {
       ),
     }))
 
-    if (amount > 0) {
-      const expense: ExpenseItem = withPayStatus({
+    if (amount > 0 || estimateAmount > 0) {
+      const expense: ExpenseItem = {
         id: uid('exp'),
         title: activity.title,
         detail: [dayId, activity.address].filter(Boolean).join(' · '),
         amount,
+        estimateAmount,
         category: categoryFromActivity(activity),
-        paid: status === 'paid',
-        status,
+        paid,
         appliesTo: appliesToFromActivity(activity),
         activityId,
         dayId,
-      })
+      }
       setExpenses((prev) => [...prev, expense])
     }
   }, [])
@@ -396,7 +394,8 @@ export function useTripStore() {
   const updateActivity = useCallback(
     (dayId: string, activityId: string, draft: ActivityDraft) => {
       const amount = Number(draft.cost) || 0
-      const status = draftStatus(draft)
+      const estimateAmount = Number(draft.estimateCost) || 0
+      const paid = draftPaid(draft)
 
       setExpenses((prev) => {
         const linked = prev.filter((e) => e.activityId === activityId)
@@ -404,56 +403,56 @@ export function useTripStore() {
         let next = prev
 
         if (linked.length === 0) {
-          if (amount > 0) {
+          if (amount > 0 || estimateAmount > 0) {
             const activityLike = { ...draft, id: activityId } as Activity
             next = [
               ...others,
-              withPayStatus({
+              {
                 id: uid('exp'),
                 title: draft.title,
                 detail: draft.address || '',
                 amount,
+                estimateAmount,
                 category: categoryFromActivity(activityLike),
-                paid: status === 'paid',
-                status,
+                paid,
                 appliesTo: appliesToFromActivity(activityLike),
                 activityId,
                 dayId,
-              }),
+              },
             ]
           }
         } else if (linked.length === 1) {
           next =
-            amount <= 0
+            amount <= 0 && estimateAmount <= 0
               ? others
               : [
                   ...others,
-                  withPayStatus({
+                  {
                     ...linked[0],
                     title: draft.title || linked[0].title,
                     detail: draft.address || linked[0].detail,
                     amount,
-                    status,
-                    paid: status === 'paid',
-                  }),
+                    estimateAmount,
+                    paid,
+                  },
                 ]
         } else {
-          // 2 vé cùng chuyến: giữ từng số tiền, ghi trạng thái xuống cả hai khoản.
+          // 2 vé cùng chuyến: giữ từng số tiền, ghi nút đã trả xuống cả hai khoản.
           next = [
             ...others,
-            ...linked.map((item) =>
-              withPayStatus({
-                ...item,
-                status,
-                paid: status === 'paid',
-              }),
-            ),
+            ...linked.map((item) => ({
+              ...item,
+              paid,
+            })),
           ]
         }
 
         const sum = next
           .filter((e) => e.activityId === activityId)
           .reduce((s, e) => s + e.amount, 0)
+        const estimateSum = next
+          .filter((e) => e.activityId === activityId)
+          .reduce((s, e) => s + estimateOf(e), 0)
         const group = next.filter((e) => e.activityId === activityId)
 
         setTripData((prevTrip) => ({
@@ -469,12 +468,8 @@ export function useTripStore() {
                             ...draft,
                             id: activityId,
                             cost: linked.length > 1 ? sum : amount,
-                            payStatus:
-                              group.length > 0
-                                ? status
-                                : amount > 0
-                                  ? status
-                                  : undefined,
+                            estimateCost: linked.length > 1 ? estimateSum : estimateAmount,
+                            paid: group.length > 0 ? paid : undefined,
                           }
                         : a,
                     )
@@ -506,17 +501,16 @@ export function useTripStore() {
   }, [])
 
   const addExpense = useCallback((draft: ExpenseDraft) => {
-    const status = draftStatus(draft)
-    const item: ExpenseItem = withPayStatus({
+    const item: ExpenseItem = {
       ...draft,
       id: uid('exp'),
       title: draft.title.trim(),
       detail: draft.detail.trim(),
       amount: Number(draft.amount) || 0,
+      estimateAmount: Number(draft.estimateAmount) || 0,
       appliesTo: draft.appliesTo ?? 'group',
-      status,
-      paid: status === 'paid',
-    })
+      paid: draftPaid(draft),
+    }
     setExpensesAndSyncTrip((prev) => [...prev, item])
   }, [setExpensesAndSyncTrip])
 
@@ -525,25 +519,44 @@ export function useTripStore() {
       setExpensesAndSyncTrip((prev) =>
         prev.map((item) =>
           item.id === id
-            ? withPayStatus({
+            ? {
                 ...item,
                 ...draft,
                 id,
                 title: draft.title.trim(),
                 detail: draft.detail.trim(),
                 amount: Number(draft.amount) || 0,
-                status: draftStatus(draft),
-                paid: draftStatus(draft) === 'paid',
+                estimateAmount: Number(draft.estimateAmount) || 0,
+                paid: draftPaid(draft),
                 // giữ liên kết activity trừ khi form xoá
                 activityId: draft.activityId ?? item.activityId,
                 dayId: draft.dayId ?? item.dayId,
-              })
+              }
             : item,
         ),
       )
     },
     [setExpensesAndSyncTrip],
   )
+
+  const setExpensePaid = useCallback(
+    (id: string, paid: boolean) => {
+      setExpensesAndSyncTrip((prev) =>
+        prev.map((item) => (item.id === id ? { ...item, paid } : item)),
+      )
+    },
+    [setExpensesAndSyncTrip],
+  )
+
+  const setActivityPaid = useCallback((activityId: string, paid: boolean) => {
+    setExpenses((prev) => {
+      const next = prev.map((item) =>
+        item.activityId === activityId ? { ...item, paid } : item,
+      )
+      setTripData((trip) => applyExpenseSumToTrip(trip, next))
+      return next
+    })
+  }, [])
 
   const deleteExpense = useCallback(
     (id: string) => {
@@ -594,7 +607,7 @@ export function useTripStore() {
   /** Chỉ sync số tiền + trạng thái lịch ↔ expense — không ghi đè data bằng seed */
   const resyncMoney = useCallback(() => {
     setExpenses((prev) => {
-      const next = prev.map((item) => withPayStatus(item))
+      const next = normalizeExpenses(prev)
       setTripData((trip) => applyExpenseSumToTrip(trip, next))
       return next
     })
@@ -634,6 +647,8 @@ export function useTripStore() {
     addExpense,
     updateExpense,
     deleteExpense,
+    setExpensePaid,
+    setActivityPaid,
     addPhoto,
     updatePhoto,
     deletePhoto,

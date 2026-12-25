@@ -13,17 +13,20 @@ import {
 import {
   APPLIES_TO_LABELS,
   EXPENSE_CATEGORY_LABELS,
-  PAY_STATUS_LABELS,
-  statusOf,
+  estimateOf,
+  isPaid,
 } from '../data/expenses'
 import { formatVnd } from '../data/trip'
 import type { ExpenseCategory, ExpenseItem } from '../types'
+import { PayToggle } from './PayToggle'
 
 interface MoneySummary {
   total: number
+  actual: number
   paid: number
   unpaid: number
   estimate: number
+  diff: number
   perPerson: number
   perPersonPaid: number
   travelers: number
@@ -38,6 +41,7 @@ interface ExpensesProps {
   money: MoneySummary
   onEdit: (item: ExpenseItem) => void
   onDelete: (item: ExpenseItem) => void
+  onTogglePaid: (item: ExpenseItem, paid: boolean) => void
   onReset?: () => void
 }
 
@@ -55,6 +59,7 @@ export function Expenses({
   money,
   onEdit,
   onDelete,
+  onTogglePaid,
   onReset,
 }: ExpensesProps) {
   return (
@@ -65,15 +70,19 @@ export function Expenses({
 
       <div className="expense-summary four">
         <div>
-          <p className="panel-kicker">Tổng kế hoạch</p>
-          <p className="expense-total">{formatVnd(money.total)}</p>
-        </div>
-        <div>
           <p className="panel-kicker">Dự tính</p>
-          <p className="expense-total sm">{formatVnd(money.estimate)}</p>
+          <p className="expense-total">{formatVnd(money.estimate)}</p>
         </div>
         <div>
-          <p className="panel-kicker">Còn phải trả</p>
+          <p className="panel-kicker">Thực tế</p>
+          <p className="expense-total sm">{formatVnd(money.actual)}</p>
+        </div>
+        <div>
+          <p className="panel-kicker">Thực tế − dự tính</p>
+          <p className="expense-total sm">{formatVnd(money.diff)}</p>
+        </div>
+        <div>
+          <p className="panel-kicker">Chưa trả</p>
           <p className="expense-total sm">{formatVnd(money.unpaid)}</p>
         </div>
         <div className="expense-locked">
@@ -117,7 +126,7 @@ export function Expenses({
         <ul className="expense-list">
           {expenses.map((item) => {
             const Icon = categoryIcons[item.category]
-            const status = statusOf(item)
+            const paid = isPaid(item)
             return (
               <li key={item.id} className="expense-row editable">
                 <div className="expense-icon" data-cat={item.category}>
@@ -138,12 +147,17 @@ export function Expenses({
                     {APPLIES_TO_LABELS[item.appliesTo ?? 'group']}
                     {item.detail ? ` · ${item.detail}` : ''}
                   </p>
-                  <span className={`pay-pill pay-${status}`}>
-                    {PAY_STATUS_LABELS[status]}
-                  </span>
+                  <p className="expense-estimate">
+                    Dự tính {formatVnd(estimateOf(item))}
+                  </p>
+                  <PayToggle
+                    paid={paid}
+                    onChange={(next) => onTogglePaid(item, next)}
+                  />
                 </div>
                 <div className="expense-side">
                   <p className="expense-amount">{formatVnd(item.amount)}</p>
+                  <p className="expense-estimate">Thực tế</p>
                   <div className="card-actions">
                     <button
                       type="button"

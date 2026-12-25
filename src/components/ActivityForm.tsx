@@ -9,17 +9,14 @@ import {
   ACTIVITY_TYPE_LABELS,
   TRANSPORT_LABELS,
 } from '../data/trip'
-import {
-  defaultStatusForActivity,
-  PAY_STATUS_LABELS,
-} from '../data/expenses'
+import { defaultPaidForActivity } from '../data/expenses'
 import type {
   Activity,
   ActivityDraft,
   ActivityType,
-  PayStatus,
   TransportMode,
 } from '../types'
+import { PayToggle } from './PayToggle'
 
 interface ActivityFormProps {
   open: boolean
@@ -39,7 +36,8 @@ const emptyDraft = (): ActivityDraft => ({
   placeId: undefined,
   note: '',
   cost: 0,
-  payStatus: 'unpaid',
+  estimateCost: 0,
+  paid: false,
   distanceFromPrevious: '',
   transportMode: 'none',
   airline: '',
@@ -69,7 +67,8 @@ export function ActivityForm({
       setDraft({
         ...initial,
         placeId: matched?.id,
-        payStatus: initial.payStatus ?? defaultStatusForActivity(initial),
+        estimateCost: initial.estimateCost ?? 0,
+        paid: initial.paid ?? defaultPaidForActivity(initial),
       })
       setPassengerText((initial.passengers ?? []).join('\n'))
     } else {
@@ -98,7 +97,8 @@ export function ActivityForm({
       placeId: draft.placeId || undefined,
       note: draft.note?.trim() || undefined,
       cost: Number(draft.cost) || 0,
-      payStatus: draft.payStatus ?? defaultStatusForActivity(draft),
+      estimateCost: Number(draft.estimateCost) || 0,
+      paid: draft.paid === true,
       distanceFromPrevious: draft.distanceFromPrevious?.trim() || undefined,
       airline: draft.airline?.trim() || undefined,
       flightNumber: draft.flightNumber?.trim() || undefined,
@@ -122,14 +122,10 @@ export function ActivityForm({
       return {
         ...prev,
         type,
-        payStatus:
+        paid:
           mode === 'create'
-            ? defaultStatusForActivity({
-                type,
-                transportMode: prev.transportMode,
-                title: prev.title,
-              })
-            : prev.payStatus,
+            ? defaultPaidForActivity({ type, transportMode: prev.transportMode })
+            : prev.paid,
         placeId: stillValid ? prev.placeId : undefined,
         title: stillValid || !titleWasCatalog ? prev.title : '',
         address:
@@ -195,14 +191,13 @@ export function ActivityForm({
                   setDraft((prev) => ({
                     ...prev,
                     transportMode,
-                    payStatus:
+                    paid:
                       mode === 'create'
-                        ? defaultStatusForActivity({
+                        ? defaultPaidForActivity({
                             type: prev.type,
                             transportMode,
-                            title: prev.title,
                           })
-                        : prev.payStatus,
+                        : prev.paid,
                   }))
                 }}
               >
@@ -279,7 +274,18 @@ export function ActivityForm({
 
           <div className="form-row">
             <label>
-              Chi phí (VND)
+              Dự tính (VND)
+              <input
+                type="number"
+                min={0}
+                step={1000}
+                value={draft.estimateCost ?? 0}
+                disabled={linkedExpenseCount > 1}
+                onChange={(e) => set('estimateCost', Number(e.target.value))}
+              />
+            </label>
+            <label>
+              Thực tế (VND)
               <input
                 type="number"
                 min={0}
@@ -289,25 +295,21 @@ export function ActivityForm({
                 onChange={(e) => set('cost', Number(e.target.value))}
               />
             </label>
-            <label>
-              Trạng thái tiền
-              <select
-                value={draft.payStatus ?? 'unpaid'}
-                onChange={(e) => set('payStatus', e.target.value as PayStatus)}
-              >
-                {Object.entries(PAY_STATUS_LABELS).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
           </div>
+          <div>
+            <p className="form-hint">Thanh toán</p>
+            <PayToggle
+              paid={draft.paid === true}
+              onChange={(paid) => set('paid', paid)}
+            />
+          </div>
+          <p className="form-hint">
+            Dự tính giữ số ban đầu. Thực tế là số dùng để tổng kết sau này.
+          </p>
           {linkedExpenseCount > 1 && (
             <p className="form-hint">
               Điểm này gắn {linkedExpenseCount} khoản chi. Sửa từng số tiền ở tab
-              Chi phí. Đổi trạng thái ở đây sẽ ghi xuống tất cả khoản gắn với điểm
-              này.
+              Chi phí. Nút đã trả ở đây ghi xuống tất cả khoản gắn với điểm này.
             </p>
           )}
 

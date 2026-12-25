@@ -17,7 +17,7 @@ export const trip: Trip = {
   ],
   flightSummary: 'VJ1138 · VJ171',
   staySummary: 'Aroma 1–2/1 · Emerald 3/1',
-  moneySchema: 2,
+  moneySchema: 3,
   heroImage:
     'https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1400&q=80',
   heroCredit: 'Tràng An, Ninh Bình',

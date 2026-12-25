@@ -3,12 +3,11 @@ import type {
   ExpenseAppliesTo,
   ExpenseCategory,
   ExpenseItem,
-  PayStatus,
   Trip,
 } from '../types'
 import { formatVnd, trip as seedTrip } from './trip'
 
-export const MONEY_SCHEMA = 2
+export const MONEY_SCHEMA = 3
 export const BUN_CHA_AMOUNT = 200_000
 
 export const EXPENSE_CATEGORY_LABELS: Record<string, string> = {
@@ -25,54 +24,23 @@ export const APPLIES_TO_LABELS: Record<ExpenseAppliesTo, string> = {
   group: 'Cả đoàn',
 }
 
-export const PAY_STATUS_LABELS: Record<PayStatus, string> = {
-  estimate: 'Dự tính',
-  unpaid: 'Chưa trả',
-  paid: 'Đã trả',
+export function isPaid(item: { paid?: boolean; status?: string }): boolean {
+  return item.paid === true || item.status === 'paid'
 }
 
-export function statusOf(item: {
-  status?: PayStatus
+export function estimateOf(item: { estimateAmount?: number; amount?: number }): number {
+  return typeof item.estimateAmount === 'number' ? item.estimateAmount : item.amount || 0
+}
+
+function wasEstimateOnly(item: {
+  status?: string
   paid?: boolean
   title?: string
   category?: string
-}): PayStatus {
-  if (item.status === 'estimate' || item.status === 'unpaid' || item.status === 'paid') {
-    return item.status
-  }
-  if (item.paid) return 'paid'
-  if (item.category === 'transport' && /GrabCar/i.test(item.title ?? '')) {
-    return 'estimate'
-  }
-  return 'unpaid'
-}
-
-export function withPayStatus<
-  T extends { status?: PayStatus; paid?: boolean; title?: string; category?: string },
->(item: T): T & { status: PayStatus; paid: boolean } {
-  const status = statusOf(item)
-  return { ...item, status, paid: status === 'paid' }
-}
-
-export function defaultStatusForActivity(activity: {
-  transportMode?: string
-  type?: string
-  title?: string
-}): PayStatus {
-  if (activity.transportMode === 'flight' || activity.type === 'hotel') return 'paid'
-  if (activity.type === 'transport' && /GrabCar/i.test(activity.title ?? '')) {
-    return 'estimate'
-  }
-  return 'unpaid'
-}
-
-export function combinedPayStatus(linked: ExpenseItem[]): PayStatus | undefined {
-  if (linked.length === 0) return undefined
-  const statuses = linked.map((item) => statusOf(item))
-  if (statuses.every((status) => status === statuses[0])) return statuses[0]
-  if (statuses.includes('unpaid')) return 'unpaid'
-  if (statuses.includes('estimate')) return 'estimate'
-  return 'paid'
+}): boolean {
+  if (item.status === 'estimate') return true
+  if (item.status === 'paid' || item.status === 'unpaid') return false
+  return item.category === 'transport' && /GrabCar/i.test(item.title ?? '') && !item.paid
 }
 
 export function categoryFromActivity(activity: Activity): ExpenseCategory {
@@ -89,10 +57,14 @@ export function appliesToFromActivity(activity: Activity): ExpenseAppliesTo {
     const n = activity.passengers?.length ?? 0
     return n <= 1 ? 'one' : 'group'
   }
-  if (activity.type === 'hotel' || activity.type === 'transport') return 'group'
-  if (activity.type === 'food') return 'group'
-  if (activity.type === 'sight' || activity.type === 'activity') return 'group'
   return 'group'
+}
+
+export function defaultPaidForActivity(activity: {
+  transportMode?: string
+  type?: string
+}): boolean {
+  return activity.transportMode === 'flight' || activity.type === 'hotel'
 }
 
 function isBunChaActivity(activity: Activity): boolean {
@@ -103,9 +75,14 @@ function isBunChaActivity(activity: Activity): boolean {
   )
 }
 
+function isGrabActivity(activity: Activity): boolean {
+  return /GrabCar/i.test(activity.title)
+}
+
 /**
- * Tạo ledger chi phí từ lịch trình — amount = tiền thực chi,
- * appliesTo = 1 người | cả đoàn.
+ * Tạo ledger từ lịch trình.
+ * GrabCar: cost trên seed là số dự tính, thực tế để 0 cho đến khi có giá thật.
+ * Khoản khác: dự tính ban đầu = số hiện có.
  */
 export function buildExpensesFromTrip(tripData: Trip): ExpenseItem[] {
   const items: ExpenseItem[] = []
@@ -113,41 +90,37 @@ export function buildExpensesFromTrip(tripData: Trip): ExpenseItem[] {
   for (const day of tripData.days) {
     for (const activity of day.activities) {
       if (activity.id === 'd4-4') {
-        items.push(
-          withPayStatus({
-            id: 'exp-flight-back-hoang',
-            title: 'VietJet VJ171 · Hoàng',
-            detail: 'Mã YEFJYE · Eco · PHAM/VIET HOANG MR',
-            amount: 635_581,
-            category: 'flight',
-            paid: true,
-            status: 'paid',
-            appliesTo: 'one',
-            activityId: activity.id,
-            dayId: day.id,
-          }),
-        )
-        items.push(
-          withPayStatus({
-            id: 'exp-flight-back-thao',
-            title: 'VietJet VJ171 · Thảo',
-            detail: 'Mã PRYESU · VJ Deluxe · NGUYEN/THI HIEN THAO MRS',
-            amount: 1_240_381,
-            category: 'flight',
-            paid: true,
-            status: 'paid',
-            appliesTo: 'one',
-            activityId: activity.id,
-            dayId: day.id,
-          }),
-        )
+        items.push({
+          id: 'exp-flight-back-hoang',
+          title: 'VietJet VJ171 · Hoàng',
+          detail: 'Mã YEFJYE · Eco · PHAM/VIET HOANG MR',
+          amount: 635_581,
+          estimateAmount: 635_581,
+          category: 'flight',
+          paid: true,
+          appliesTo: 'one',
+          activityId: activity.id,
+          dayId: day.id,
+        })
+        items.push({
+          id: 'exp-flight-back-thao',
+          title: 'VietJet VJ171 · Thảo',
+          detail: 'Mã PRYESU · VJ Deluxe · NGUYEN/THI HIEN THAO MRS',
+          amount: 1_240_381,
+          estimateAmount: 1_240_381,
+          category: 'flight',
+          paid: true,
+          appliesTo: 'one',
+          activityId: activity.id,
+          dayId: day.id,
+        })
         continue
       }
 
-      const amount = activity.cost ?? 0
-      if (amount <= 0) continue
+      const plan = activity.estimateCost || activity.cost || 0
+      if (plan <= 0) continue
 
-      const category = categoryFromActivity(activity)
+      const grab = isGrabActivity(activity)
       const detailParts = [
         day.label,
         activity.bookingCode ? `Mã ${activity.bookingCode}` : null,
@@ -155,21 +128,18 @@ export function buildExpensesFromTrip(tripData: Trip): ExpenseItem[] {
         activity.address || null,
       ].filter(Boolean)
 
-      const status = defaultStatusForActivity(activity)
-      items.push(
-        withPayStatus({
-          id: `exp-${activity.id}`,
-          title: activity.title,
-          detail: detailParts.join(' · '),
-          amount,
-          category,
-          paid: status === 'paid',
-          status,
-          appliesTo: appliesToFromActivity(activity),
-          activityId: activity.id,
-          dayId: day.id,
-        }),
-      )
+      items.push({
+        id: `exp-${activity.id}`,
+        title: activity.title,
+        detail: detailParts.join(' · '),
+        amount: grab ? 0 : plan,
+        estimateAmount: plan,
+        category: categoryFromActivity(activity),
+        paid: grab ? false : defaultPaidForActivity(activity),
+        appliesTo: appliesToFromActivity(activity),
+        activityId: activity.id,
+        dayId: day.id,
+      })
     }
   }
 
@@ -187,23 +157,32 @@ function appliesToOf(expense: ExpenseItem): ExpenseAppliesTo {
   )
 }
 
-/** Soft-migrate expense cũ: appliesTo + trạng thái Dự tính / Chưa trả / Đã trả */
+/** Soft-migrate: appliesTo, cờ đã trả, và số dự tính nếu dòng cũ chưa có. */
 export function normalizeExpenses(expenses: ExpenseItem[]): ExpenseItem[] {
-  return expenses.map((expense) =>
-    withPayStatus({
-      ...expense,
+  return expenses.map((expense) => {
+    const { status: _status, ...rest } = expense
+    return {
+      ...rest,
       appliesTo: appliesToOf(expense),
-    }),
-  )
+      paid: isPaid(expense),
+      estimateAmount: estimateOf(expense),
+      amount: expense.amount || 0,
+    }
+  })
 }
 
-/** Đồng bộ cost + trạng thái trên activity từ các expense liên kết */
+/** Đồng bộ số thực tế, số dự tính và nút đã trả lên lịch trình. */
 export function syncTripFromExpenses(tripData: Trip, expenses: ExpenseItem[]): Trip {
-  const totals = new Map<string, number>()
+  const actual = new Map<string, number>()
+  const estimate = new Map<string, number>()
   const linked = new Map<string, ExpenseItem[]>()
   for (const exp of expenses) {
     if (!exp.activityId) continue
-    totals.set(exp.activityId, (totals.get(exp.activityId) ?? 0) + (exp.amount || 0))
+    actual.set(exp.activityId, (actual.get(exp.activityId) ?? 0) + (exp.amount || 0))
+    estimate.set(
+      exp.activityId,
+      (estimate.get(exp.activityId) ?? 0) + estimateOf(exp),
+    )
     const list = linked.get(exp.activityId) ?? []
     list.push(exp)
     linked.set(exp.activityId, list)
@@ -215,17 +194,20 @@ export function syncTripFromExpenses(tripData: Trip, expenses: ExpenseItem[]): T
       ...day,
       activities: day.activities.map((activity) => {
         const group = linked.get(activity.id) ?? []
+        const { payStatus: _payStatus, ...rest } = activity as typeof activity & {
+          payStatus?: string
+        }
         return {
-          ...activity,
-          cost: totals.get(activity.id) ?? 0,
-          payStatus: combinedPayStatus(group),
+          ...rest,
+          cost: actual.get(activity.id) ?? 0,
+          estimateCost: estimate.get(activity.id) ?? 0,
+          paid: group.length > 0 ? group.every((item) => isPaid(item)) : undefined,
         }
       }),
     })),
   }
 }
 
-/** @deprecated dùng syncTripFromExpenses — giữ tên cũ cho chỗ gọi tiền */
 export function syncActivityCostsFromExpenses(
   tripData: Trip,
   expenses: ExpenseItem[],
@@ -243,54 +225,100 @@ function findBunCha(
   return null
 }
 
+function splitEstimate(expense: ExpenseItem): ExpenseItem {
+  if (!wasEstimateOnly(expense)) {
+    return {
+      ...expense,
+      paid: isPaid(expense),
+      estimateAmount: estimateOf(expense),
+    }
+  }
+  const estimateAmount = estimateOf(expense) || expense.amount || 0
+  return {
+    ...expense,
+    estimateAmount,
+    amount: 0,
+    paid: false,
+  }
+}
+
 /**
- * Migrate một lần: gắn trạng thái, GrabCar → Dự tính,
- * Bún Chả Chan → 200.000đ chưa trả. Lần sau giữ chỉnh sửa của người dùng.
+ * Schema 2: Bún Chả Chan 200.000đ chưa trả.
+ * Schema 3: dự tính là một số riêng; đã trả / chưa trả là nút riêng.
+ * Grab đang ở trạng thái dự tính giữ số đó làm dự tính ban đầu, thực tế về 0.
  */
 export function migrateMoney(
   tripData: Trip,
   expenses: ExpenseItem[],
 ): { trip: Trip; expenses: ExpenseItem[]; changed: boolean } {
-  let nextExpenses = normalizeExpenses(expenses)
+  let nextExpenses = expenses.map((expense) => ({
+    ...expense,
+    appliesTo: appliesToOf(expense),
+  }))
   let nextTrip = tripData
 
-  if ((tripData.moneySchema ?? 0) < MONEY_SCHEMA) {
+  if ((tripData.moneySchema ?? 0) < 2) {
     const found = findBunCha(tripData)
     if (found) {
       const linked = nextExpenses.filter((item) => item.activityId === found.activity.id)
       if (linked.length === 0) {
         nextExpenses = [
           ...nextExpenses,
-          withPayStatus({
+          {
             id: `exp-${found.activity.id}`,
             title: found.activity.title,
             detail: [found.dayLabel, found.activity.address].filter(Boolean).join(' · '),
             amount: BUN_CHA_AMOUNT,
+            estimateAmount: BUN_CHA_AMOUNT,
             category: 'food',
             paid: false,
-            status: 'unpaid',
             appliesTo: 'group',
             activityId: found.activity.id,
             dayId: found.dayId,
-          }),
+          },
         ]
       } else if (linked.length === 1) {
         nextExpenses = nextExpenses.map((item) =>
           item.id === linked[0].id
-            ? withPayStatus({
+            ? {
                 ...item,
                 amount: BUN_CHA_AMOUNT,
-                status: item.paid || item.status === 'paid' ? 'paid' : 'unpaid',
-                paid: item.paid || item.status === 'paid',
-              })
+                estimateAmount: BUN_CHA_AMOUNT,
+                paid: isPaid(item),
+              }
             : item,
         )
+      }
+    }
+  }
+
+  if ((tripData.moneySchema ?? 0) < MONEY_SCHEMA) {
+    nextExpenses = nextExpenses.map(splitEstimate)
+    const airportGrab = nextExpenses.find((item) => item.activityId === 'd1-3')
+    if (airportGrab && estimateOf(airportGrab) === 200_000) {
+      nextTrip = {
+        ...nextTrip,
+        days: nextTrip.days.map((day) => ({
+          ...day,
+          activities: day.activities.map((activity) =>
+            activity.id === 'd1-3' && activity.note?.includes('439.000')
+              ? {
+                  ...activity,
+                  note: activity.note.replace('439.000', '200.000'),
+                }
+              : activity,
+          ),
+        })),
       }
     }
     nextTrip = { ...nextTrip, moneySchema: MONEY_SCHEMA }
   }
 
-  const synced = syncTripFromExpenses(nextTrip, nextExpenses)
+  nextExpenses = normalizeExpenses(nextExpenses)
+  const synced = syncTripFromExpenses(
+    { ...nextTrip, moneySchema: Math.max(nextTrip.moneySchema ?? 0, MONEY_SCHEMA) },
+    nextExpenses,
+  )
   const changed =
     JSON.stringify({ trip: tripData, expenses }) !==
     JSON.stringify({ trip: synced, expenses: nextExpenses })
@@ -307,9 +335,12 @@ export function auditMoneyLink(
   ok: boolean
   itineraryTotal: number
   linkedExpenseTotal: number
+  itineraryEstimate: number
+  linkedEstimate: number
   paidTotal: number
   unpaidTotal: number
   estimateTotal: number
+  actualTotal: number
   onePersonTotal: number
   groupTotal: number
   issues: string[]
@@ -324,17 +355,21 @@ export function auditMoneyLink(
     (sum, { activity }) => sum + (activity.cost ?? 0),
     0,
   )
+  const itineraryEstimate = activities.reduce(
+    (sum, { activity }) => sum + (activity.estimateCost ?? 0),
+    0,
+  )
   const linked = expenses.filter((expense) => expense.activityId)
   const linkedExpenseTotal = linked.reduce((sum, expense) => sum + expense.amount, 0)
+  const linkedEstimate = linked.reduce((sum, expense) => sum + estimateOf(expense), 0)
   const paidTotal = expenses
-    .filter((expense) => statusOf(expense) === 'paid')
+    .filter((expense) => isPaid(expense))
     .reduce((sum, expense) => sum + expense.amount, 0)
   const unpaidTotal = expenses
-    .filter((expense) => statusOf(expense) === 'unpaid')
+    .filter((expense) => !isPaid(expense))
     .reduce((sum, expense) => sum + expense.amount, 0)
-  const estimateTotal = expenses
-    .filter((expense) => statusOf(expense) === 'estimate')
-    .reduce((sum, expense) => sum + expense.amount, 0)
+  const estimateTotal = expenses.reduce((sum, expense) => sum + estimateOf(expense), 0)
+  const actualTotal = expenses.reduce((sum, expense) => sum + (expense.amount || 0), 0)
   const onePersonTotal = expenses
     .filter((expense) => expense.appliesTo === 'one')
     .reduce((sum, expense) => sum + expense.amount, 0)
@@ -344,17 +379,19 @@ export function auditMoneyLink(
 
   if (itineraryTotal !== linkedExpenseTotal) {
     issues.push(
-      `Lệch tổng lịch ↔ chi phí gắn lịch: ${formatVnd(itineraryTotal)} vs ${formatVnd(linkedExpenseTotal)}`,
+      `Lệch thực tế lịch ↔ chi phí: ${formatVnd(itineraryTotal)} vs ${formatVnd(linkedExpenseTotal)}`,
+    )
+  }
+  if (itineraryEstimate !== linkedEstimate) {
+    issues.push(
+      `Lệch dự tính lịch ↔ chi phí: ${formatVnd(itineraryEstimate)} vs ${formatVnd(linkedEstimate)}`,
     )
   }
 
   for (const expense of expenses) {
-    if (expense.amount < 0) issues.push(`Âm tiền: ${expense.title}`)
+    if (expense.amount < 0) issues.push(`Âm tiền thực tế: ${expense.title}`)
+    if (estimateOf(expense) < 0) issues.push(`Âm tiền dự tính: ${expense.title}`)
     if (!expense.appliesTo) issues.push(`Thiếu áp dụng cho: ${expense.title}`)
-    const status = statusOf(expense)
-    if (expense.paid !== (status === 'paid')) {
-      issues.push(`Cờ đã trả lệch trạng thái: ${expense.title}`)
-    }
     if (!expense.activityId) {
       issues.push(`Chưa gắn lịch trình: ${expense.title}`)
       continue
@@ -367,20 +404,26 @@ export function auditMoneyLink(
   for (const { activity } of activities) {
     const group = expenses.filter((expense) => expense.activityId === activity.id)
     const sum = group.reduce((total, expense) => total + expense.amount, 0)
+    const estimateSum = group.reduce((total, expense) => total + estimateOf(expense), 0)
     if ((activity.cost ?? 0) !== sum) {
       issues.push(
-        `${activity.title}: lịch ${formatVnd(activity.cost ?? 0)}, chi phí gắn ${formatVnd(sum)}`,
+        `${activity.title}: thực tế lịch ${formatVnd(activity.cost ?? 0)}, chi phí ${formatVnd(sum)}`,
+      )
+    }
+    if ((activity.estimateCost ?? 0) !== estimateSum) {
+      issues.push(
+        `${activity.title}: dự tính lịch ${formatVnd(activity.estimateCost ?? 0)}, chi phí ${formatVnd(estimateSum)}`,
       )
     }
     if (group.length === 0) continue
-    const statuses = new Set(group.map((expense) => statusOf(expense)))
-    if (statuses.size > 1) {
-      issues.push(`${activity.title}: các khoản gắn đang khác trạng thái`)
+    const paidFlags = new Set(group.map((expense) => isPaid(expense)))
+    if (paidFlags.size > 1) {
+      issues.push(`${activity.title}: các khoản gắn đang khác nút đã trả`)
     }
-    const expected = combinedPayStatus(group)
-    if (activity.payStatus && expected && activity.payStatus !== expected) {
+    const expectedPaid = group.every((expense) => isPaid(expense))
+    if (typeof activity.paid === 'boolean' && activity.paid !== expectedPaid) {
       issues.push(
-        `${activity.title}: lịch ${PAY_STATUS_LABELS[activity.payStatus]}, chi phí ${PAY_STATUS_LABELS[expected]}`,
+        `${activity.title}: lịch ${activity.paid ? 'đã trả' : 'chưa trả'}, chi phí ${expectedPaid ? 'đã trả' : 'chưa trả'}`,
       )
     }
   }
@@ -398,12 +441,18 @@ export function auditMoneyLink(
   }
 
   return {
-    ok: issues.length === 0 && itineraryTotal === linkedExpenseTotal,
+    ok:
+      issues.length === 0 &&
+      itineraryTotal === linkedExpenseTotal &&
+      itineraryEstimate === linkedEstimate,
     itineraryTotal,
     linkedExpenseTotal,
+    itineraryEstimate,
+    linkedEstimate,
     paidTotal,
     unpaidTotal,
     estimateTotal,
+    actualTotal,
     onePersonTotal,
     groupTotal,
     issues,

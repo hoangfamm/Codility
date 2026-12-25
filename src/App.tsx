@@ -36,6 +36,8 @@ function App() {
     addExpense,
     updateExpense,
     deleteExpense,
+    setExpensePaid,
+    setActivityPaid,
     addNote,
     updateNote,
     deleteNote,
@@ -145,7 +147,8 @@ function App() {
               <TripOverview
                 trip={tripData}
                 paid={money.paid}
-                total={money.total}
+                actual={money.actual}
+                estimate={money.estimate}
                 unpaid={money.unpaid}
                 onEdit={() => setRouteFormOpen(true)}
               />
@@ -159,6 +162,7 @@ function App() {
                 day={selectedDay}
                 onEdit={openEditActivity}
                 onDelete={handleActivityDelete}
+                onTogglePaid={(activity, paid) => setActivityPaid(activity.id, paid)}
               />
             </>
           )}
@@ -168,6 +172,7 @@ function App() {
               money={money}
               onEdit={openEditExpense}
               onDelete={handleExpenseDelete}
+              onTogglePaid={(item, paid) => setExpensePaid(item.id, paid)}
               onReset={resyncMoney}
             />
           )}
