@@ -2,6 +2,7 @@ import { MapPin, Pencil, Receipt, Trash2, Users, Ticket } from 'lucide-react'
 import type { Activity, TripDay } from '../types'
 import { formatVnd } from '../data/trip'
 import { activityIcons, transportIcons } from './icons'
+import { PayToggle } from './PayToggle'
 
 function openGoogleMaps(activity: Activity) {
   const query = [activity.title, activity.address].filter(Boolean).join(' ')
@@ -14,9 +15,10 @@ interface TimelineProps {
   day: TripDay
   onEdit: (activity: Activity) => void
   onDelete: (activity: Activity) => void
+  onTogglePaid: (activity: Activity, paid: boolean) => void
 }
 
-export function Timeline({ day, onEdit, onDelete }: TimelineProps) {
+export function Timeline({ day, onEdit, onDelete, onTogglePaid }: TimelineProps) {
   if (day.activities.length === 0) {
     return (
       <p className="empty-hint">
@@ -36,6 +38,7 @@ export function Timeline({ day, onEdit, onDelete }: TimelineProps) {
             isLast={index === day.activities.length - 1}
             onEdit={() => onEdit(activity)}
             onDelete={() => onDelete(activity)}
+            onTogglePaid={(paid) => onTogglePaid(activity, paid)}
           />
         ))}
       </ol>
@@ -49,12 +52,14 @@ function ActivityRow({
   isLast,
   onEdit,
   onDelete,
+  onTogglePaid,
 }: {
   activity: Activity
   isFirst: boolean
   isLast: boolean
   onEdit: () => void
   onDelete: () => void
+  onTogglePaid: (paid: boolean) => void
 }) {
   const TypeIcon =
     activity.type === 'transport' && activity.transportMode === 'flight'
@@ -163,10 +168,25 @@ function ActivityRow({
           )}
 
           {activity.note && <p className="activity-note">{activity.note}</p>}
-          {typeof activity.cost === 'number' && activity.cost > 0 && (
-            <div className="cost-pill">
-              <Receipt size={12} strokeWidth={2.4} />
-              <span>{formatVnd(activity.cost)}</span>
+          {((activity.cost ?? 0) > 0 || (activity.estimateCost ?? 0) > 0) && (
+            <div className="cost-row">
+              <div className="cost-pill">
+                <Receipt size={12} strokeWidth={2.4} />
+                <span>
+                  {(activity.cost ?? 0) > 0
+                    ? `Thực tế ${formatVnd(activity.cost ?? 0)}`
+                    : 'Chưa có thực tế'}
+                </span>
+              </div>
+              {(activity.estimateCost ?? 0) > 0 && (
+                <span className="estimate-pill">
+                  Dự tính {formatVnd(activity.estimateCost ?? 0)}
+                </span>
+              )}
+              <PayToggle
+                paid={activity.paid === true}
+                onChange={onTogglePaid}
+              />
             </div>
           )}
         </div>

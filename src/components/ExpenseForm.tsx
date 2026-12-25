@@ -1,12 +1,18 @@
 import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
-import { APPLIES_TO_LABELS, EXPENSE_CATEGORY_LABELS } from '../data/expenses'
+import {
+  APPLIES_TO_LABELS,
+  EXPENSE_CATEGORY_LABELS,
+  estimateOf,
+  isPaid,
+} from '../data/expenses'
 import type {
   ExpenseAppliesTo,
   ExpenseCategory,
   ExpenseDraft,
   ExpenseItem,
 } from '../types'
+import { PayToggle } from './PayToggle'
 
 interface ExpenseFormProps {
   open: boolean
@@ -20,6 +26,7 @@ const emptyDraft = (): ExpenseDraft => ({
   title: '',
   detail: '',
   amount: 0,
+  estimateAmount: 0,
   category: 'other',
   paid: false,
   appliesTo: 'group',
@@ -36,7 +43,15 @@ export function ExpenseForm({
 
   useEffect(() => {
     if (!open) return
-    setDraft(initial ? { ...initial } : emptyDraft())
+    setDraft(
+      initial
+        ? {
+            ...initial,
+            estimateAmount: estimateOf(initial),
+            paid: isPaid(initial),
+          }
+        : emptyDraft(),
+    )
   }, [open, initial])
 
   if (!open) return null
@@ -49,6 +64,8 @@ export function ExpenseForm({
       title: draft.title.trim(),
       detail: draft.detail.trim(),
       amount: Number(draft.amount) || 0,
+      estimateAmount: Number(draft.estimateAmount) || 0,
+      paid: draft.paid === true,
       activityId: draft.activityId ?? initial?.activityId,
       dayId: draft.dayId ?? initial?.dayId,
     })
@@ -99,37 +116,52 @@ export function ExpenseForm({
 
           <div className="form-row">
             <label>
-              Số tiền (VND)
+              Dự tính (VND)
               <input
                 type="number"
                 min={0}
                 step={1000}
-                required
+                value={draft.estimateAmount ?? 0}
+                onChange={(e) =>
+                  setDraft((d) => ({
+                    ...d,
+                    estimateAmount: Number(e.target.value),
+                  }))
+                }
+              />
+            </label>
+            <label>
+              Thực tế (VND)
+              <input
+                type="number"
+                min={0}
+                step={1000}
                 value={draft.amount}
                 onChange={(e) =>
                   setDraft((d) => ({ ...d, amount: Number(e.target.value) }))
                 }
               />
             </label>
-            <label>
-              Loại
-              <select
-                value={draft.category}
-                onChange={(e) =>
-                  setDraft((d) => ({
-                    ...d,
-                    category: e.target.value as ExpenseCategory,
-                  }))
-                }
-              >
-                {Object.entries(EXPENSE_CATEGORY_LABELS).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
           </div>
+
+          <label>
+            Loại
+            <select
+              value={draft.category}
+              onChange={(e) =>
+                setDraft((d) => ({
+                  ...d,
+                  category: e.target.value as ExpenseCategory,
+                }))
+              }
+            >
+              {Object.entries(EXPENSE_CATEGORY_LABELS).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
 
           <label>
             Áp dụng cho
@@ -150,21 +182,18 @@ export function ExpenseForm({
             </select>
           </label>
           <p className="form-hint">
-            Số tiền là tổng thực chi của dòng này. Chọn “1 người” nếu chỉ của
-            một thành viên (vd. vé máy bay riêng); “Cả đoàn” nếu chia chung
-            (khách sạn, xe, ăn…).
+            Dự tính là số ban đầu để sau này so với thực tế. Thực tế là số đã
+            chi hoặc sẽ chi. Chọn “1 người” nếu chỉ của một thành viên; “Cả
+            đoàn” nếu chia chung.
           </p>
 
-          <label className="check-row">
-            <input
-              type="checkbox"
-              checked={draft.paid}
-              onChange={(e) =>
-                setDraft((d) => ({ ...d, paid: e.target.checked }))
-              }
+          <div>
+            <p className="form-hint">Thanh toán</p>
+            <PayToggle
+              paid={draft.paid === true}
+              onChange={(paid) => setDraft((d) => ({ ...d, paid }))}
             />
-            <span>Tiền đã thanh toán</span>
-          </label>
+          </div>
 
           {initial?.activityId && (
             <p className="form-hint">

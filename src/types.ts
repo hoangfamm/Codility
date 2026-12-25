@@ -26,8 +26,12 @@ export interface Activity {
   /** Id quán / điểm đi chơi trong catalog, nếu chọn từ dropdown */
   placeId?: string
   note?: string
-  /** Số tiền hiển thị — luôn đồng bộ với tổng các expense liên kết */
+  /** Số thực tế — đồng bộ với tổng amount các expense liên kết */
   cost?: number
+  /** Số dự tính ban đầu — đồng bộ với tổng estimateAmount các expense liên kết */
+  estimateCost?: number
+  /** true khi mọi khoản gắn với điểm này đã trả */
+  paid?: boolean
   distanceFromPrevious?: string
   transportMode?: TransportMode
   airline?: string
@@ -67,6 +71,8 @@ export interface Trip {
   route: RouteStop[]
   flightSummary: string
   staySummary: string
+  /** Phiên bản migrate tiền — tăng khi cần sửa data dùng chung một lần */
+  moneySchema?: number
 }
 
 export interface MemoryPhoto {
@@ -93,15 +99,22 @@ export type ExpenseCategory =
 /** Khoản chi áp dụng cho 1 người hay cả đoàn */
 export type ExpenseAppliesTo = 'one' | 'group'
 
+/** Còn dùng khi đọc data cũ: estimate từng là một trạng thái */
+export type PayStatus = 'estimate' | 'unpaid' | 'paid'
+
 export interface ExpenseItem {
   id: string
   title: string
   detail: string
-  /** Số tiền thực chi (tổng của dòng này) */
+  /** Số thực tế của dòng này */
   amount: number
+  /** Số dự tính ban đầu, giữ nguyên để so với thực tế sau này */
+  estimateAmount?: number
   category: ExpenseCategory
   /** true = tiền đã thanh toán */
   paid: boolean
+  /** Data cũ: estimate | unpaid | paid */
+  status?: PayStatus
   /** 1 người | cả đoàn */
   appliesTo: ExpenseAppliesTo
   /** Liên kết với hoạt động trên lịch trình (nếu có) */

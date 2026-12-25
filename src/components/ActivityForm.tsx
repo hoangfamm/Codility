@@ -9,17 +9,20 @@ import {
   ACTIVITY_TYPE_LABELS,
   TRANSPORT_LABELS,
 } from '../data/trip'
+import { defaultPaidForActivity } from '../data/expenses'
 import type {
   Activity,
   ActivityDraft,
   ActivityType,
   TransportMode,
 } from '../types'
+import { PayToggle } from './PayToggle'
 
 interface ActivityFormProps {
   open: boolean
   mode: 'create' | 'edit'
   initial?: Activity | null
+  linkedExpenseCount?: number
   onClose: () => void
   onSubmit: (draft: ActivityDraft) => void
 }
@@ -33,6 +36,8 @@ const emptyDraft = (): ActivityDraft => ({
   placeId: undefined,
   note: '',
   cost: 0,
+  estimateCost: 0,
+  paid: false,
   distanceFromPrevious: '',
   transportMode: 'none',
   airline: '',
@@ -46,6 +51,7 @@ export function ActivityForm({
   open,
   mode,
   initial,
+  linkedExpenseCount = 0,
   onClose,
   onSubmit,
 }: ActivityFormProps) {
@@ -61,6 +67,8 @@ export function ActivityForm({
       setDraft({
         ...initial,
         placeId: matched?.id,
+        estimateCost: initial.estimateCost ?? 0,
+        paid: initial.paid ?? defaultPaidForActivity(initial),
       })
       setPassengerText((initial.passengers ?? []).join('\n'))
     } else {
@@ -89,6 +97,8 @@ export function ActivityForm({
       placeId: draft.placeId || undefined,
       note: draft.note?.trim() || undefined,
       cost: Number(draft.cost) || 0,
+      estimateCost: Number(draft.estimateCost) || 0,
+      paid: draft.paid === true,
       distanceFromPrevious: draft.distanceFromPrevious?.trim() || undefined,
       airline: draft.airline?.trim() || undefined,
       flightNumber: draft.flightNumber?.trim() || undefined,
@@ -112,6 +122,10 @@ export function ActivityForm({
       return {
         ...prev,
         type,
+        paid:
+          mode === 'create'
+            ? defaultPaidForActivity({ type, transportMode: prev.transportMode })
+            : prev.paid,
         placeId: stillValid ? prev.placeId : undefined,
         title: stillValid || !titleWasCatalog ? prev.title : '',
         address:
@@ -172,9 +186,20 @@ export function ActivityForm({
               Phương tiện
               <select
                 value={draft.transportMode ?? 'none'}
-                onChange={(e) =>
-                  set('transportMode', e.target.value as TransportMode)
-                }
+                onChange={(e) => {
+                  const transportMode = e.target.value as TransportMode
+                  setDraft((prev) => ({
+                    ...prev,
+                    transportMode,
+                    paid:
+                      mode === 'create'
+                        ? defaultPaidForActivity({
+                            type: prev.type,
+                            transportMode,
+                          })
+                        : prev.paid,
+                  }))
+                }}
               >
                 {Object.entries(TRANSPORT_LABELS).map(([value, label]) => (
                   <option key={value} value={value}>
@@ -249,24 +274,53 @@ export function ActivityForm({
 
           <div className="form-row">
             <label>
-              Chi phí (VND)
+              Dự tính (VND)
+              <input
+                type="number"
+                min={0}
+                step={1000}
+                value={draft.estimateCost ?? 0}
+                disabled={linkedExpenseCount > 1}
+                onChange={(e) => set('estimateCost', Number(e.target.value))}
+              />
+            </label>
+            <label>
+              Thực tế (VND)
               <input
                 type="number"
                 min={0}
                 step={1000}
                 value={draft.cost ?? 0}
+                disabled={linkedExpenseCount > 1}
                 onChange={(e) => set('cost', Number(e.target.value))}
               />
             </label>
-            <label>
-              Khoảng cách
-              <input
-                value={draft.distanceFromPrevious ?? ''}
-                onChange={(e) => set('distanceFromPrevious', e.target.value)}
-                placeholder="vd: 12 km"
-              />
-            </label>
           </div>
+          <div>
+            <p className="form-hint">Thanh toán</p>
+            <PayToggle
+              paid={draft.paid === true}
+              onChange={(paid) => set('paid', paid)}
+            />
+          </div>
+          <p className="form-hint">
+            Dự tính giữ số ban đầu. Thực tế là số dùng để tổng kết sau này.
+          </p>
+          {linkedExpenseCount > 1 && (
+            <p className="form-hint">
+              Điểm này gắn {linkedExpenseCount} khoản chi. Sửa từng số tiền ở tab
+              Chi phí. Nút đã trả ở đây ghi xuống tất cả khoản gắn với điểm này.
+            </p>
+          )}
+
+          <label>
+            Khoảng cách
+            <input
+              value={draft.distanceFromPrevious ?? ''}
+              onChange={(e) => set('distanceFromPrevious', e.target.value)}
+              placeholder="vd: 12 km"
+            />
+          </label>
 
           <label>
             Ghi chú

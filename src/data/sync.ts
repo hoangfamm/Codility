@@ -1,4 +1,4 @@
-import { buildExpensesFromTrip } from './expenses'
+import { buildExpensesFromTrip, migrateMoney } from './expenses'
 import { seedNotes } from './notes'
 import { trip as seedTrip } from './trip'
 import type { ExpenseItem, MemoryPhoto, NoteItem, Trip } from '../types'
@@ -59,6 +59,16 @@ function fingerprint(bundle: TripBundle) {
   })
 }
 
+function comparable(bundle: TripBundle): TripBundle {
+  const migrated = migrateMoney(bundle.trip, bundle.expenses)
+  return {
+    trip: migrated.trip,
+    expenses: migrated.expenses,
+    notes: bundle.notes,
+    photos: bundle.photos,
+  }
+}
+
 export function looksLikeSeed(bundle: TripBundle) {
   const seed: TripBundle = {
     trip: seedTrip,
@@ -66,7 +76,9 @@ export function looksLikeSeed(bundle: TripBundle) {
     notes: seedNotes,
     photos: [],
   }
-  return fingerprint(bundle) === fingerprint(seed)
+  // So sánh sau migrate: bản seed vừa gắn trạng thái vẫn là seed,
+  // không được đẩy đè data dùng chung.
+  return fingerprint(comparable(bundle)) === fingerprint(comparable(seed))
 }
 
 function apiUrl(path: string) {

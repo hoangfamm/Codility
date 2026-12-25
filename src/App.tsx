@@ -36,6 +36,8 @@ function App() {
     addExpense,
     updateExpense,
     deleteExpense,
+    setExpensePaid,
+    setActivityPaid,
     addNote,
     updateNote,
     deleteNote,
@@ -145,7 +147,9 @@ function App() {
               <TripOverview
                 trip={tripData}
                 paid={money.paid}
-                total={money.total}
+                actual={money.actual}
+                estimate={money.estimate}
+                unpaid={money.unpaid}
                 onEdit={() => setRouteFormOpen(true)}
               />
               <DayPicker
@@ -158,6 +162,7 @@ function App() {
                 day={selectedDay}
                 onEdit={openEditActivity}
                 onDelete={handleActivityDelete}
+                onTogglePaid={(activity, paid) => setActivityPaid(activity.id, paid)}
               />
             </>
           )}
@@ -167,6 +172,7 @@ function App() {
               money={money}
               onEdit={openEditExpense}
               onDelete={handleExpenseDelete}
+              onTogglePaid={(item, paid) => setExpensePaid(item.id, paid)}
               onReset={resyncMoney}
             />
           )}
@@ -192,6 +198,12 @@ function App() {
           open={activityFormOpen}
           mode={editingActivity ? 'edit' : 'create'}
           initial={editingActivity}
+          linkedExpenseCount={
+            editingActivity
+              ? expenses.filter((item) => item.activityId === editingActivity.id)
+                  .length
+              : 0
+          }
           onClose={() => {
             setActivityFormOpen(false)
             setEditingActivity(null)
